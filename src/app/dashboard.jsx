@@ -1,0 +1,71 @@
+// Imports
+import {StyleSheet, Text } from "react-native";
+//Import useState to persist values across re-renders
+import {useState} from "react";
+
+
+import AppScreen from "../components/AppScreen";
+import TransactionItem from "../components/TransactionItem";
+import {mockTransactions} from "../data/mock-transactions";
+import { router } from "expo-router";
+
+// Functional component
+export default function Dashboard() {
+  //Store transactions in state
+  const [transactions, setTransactions] = useState(mockTransactions);
+
+    function openTransactionDetails(transaction) {
+        router.push({
+            pathname:"/transaction-details", 
+            params: { transaction }
+        })
+    }
+    let totalIncome = 0;
+    let totalExpenses = 0;
+    let totalSaved = 0;
+
+    for (const transaction of transactions) {
+        if (transaction.type === 'income') {
+            totalIncome += transaction.amount;
+        } else if (transaction.type === 'expense') {
+            totalExpenses += transaction.amount;
+        } else if (transaction.type === 'savings') {
+            totalSaved += transaction.amount;
+        }
+    }
+
+    let balance = totalIncome - totalExpenses - totalSaved;
+
+  // Render the transaction lists with JSX.
+  return (
+    <AppScreen>
+      <Text style={styles.heading}>My Transactions</Text>
+      <Text style={styles.subtitle}>Here's where your money's going!</Text>
+
+      <Text style={styles.section}>Your Transactions</Text>
+      {transactions.length > 0 && transactions.map((transaction) => {
+        return (
+          <TransactionItem key={transaction.id} transaction={transaction} onOpen={openTransactionDetails} />
+        );
+      })}
+    </AppScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: {
+    fontSize: 34,
+    fontWeight: "800",
+    color: "#203B35"
+  },
+  section: {
+    fontSize: 20, fontWeight: "bold", marginTop: 24, marginBottom: 12, color: "#203B35"
+  },
+  subtitle: {
+    fontSize: 15,
+    color: "#61736b",
+    marginBottom: 20
+  },
+
+})
+

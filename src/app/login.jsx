@@ -42,7 +42,7 @@ export default function LoginScreen() {
             setError("Email or password is incorrect.")
             return;
         }
-
+        router.dismissAll()
         router.replace("/dashboard");
     }
 

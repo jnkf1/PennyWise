@@ -24,7 +24,7 @@ export default function TransactionRow({
       <View style={styles.details}>
         <ThemedText style={styles.title}>{transaction.title}</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-          {transaction.category} · {transaction.date}
+           {transaction.date}
         </ThemedText>
       </View>
 

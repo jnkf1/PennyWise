@@ -1,10 +1,9 @@
 export type Transaction = {
   id: string;
-  type: 'income' | 'expense';
+  type: 'income' | 'expense' | 'savings';
   title: string;
   amount: number;
   currency: 'USD' | 'EUR' | 'LBP';
-  category: string;
   date: string;
   note?: string;
   createdAt: string;
