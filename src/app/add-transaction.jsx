@@ -6,29 +6,31 @@ import * as z from "zod";
 import AppButton from "../components/AppButton";
 import AppScreen from "../components/AppScreen";
 import AppTextInput from "../components/AppTextInput";
+import { useTransactions } from "../context/TransactionsContext";
 
 export default function AddTransactionScreen() {
     const [title, setTitle] = useState("");
     const [amount, setAmount] = useState("");
     const [currency, setCurrency] = useState("USD");
+    const { addTransaction } = useTransactions();
 
     const [error, setError] = useState("");
 
     //Form Validation using Zod
-    const loginSchema = z.object({
-        email: z.email("Enter a valid email address."),
-        password: z.string().min(6, "Use at least 6 characters for the password")
-    })
+    const transactionSchema = z.object({
+    title: z.string().min(1, "Enter a title"),
+    amount: z.coerce.number().positive("Enter an amount above 0")
+})
 
 
-    function handleLogin() {
+    function handleSave() {
 
         setError("");
 
         //Check the values against the zod schema
-        const result = loginSchema.safeParse({
-            email: email,
-            password: password
+        const result = transactionSchema.safeParse({
+            title: title,
+            amount: amount
         })
 
         if (result.success === false) {
@@ -36,7 +38,8 @@ export default function AddTransactionScreen() {
             return;
         }
 
-        router.replace("/dashboard");
+        addTransaction({ title: title, amount: result.data.amount, type: "expense", currency: currency });
+        router.back();
     }
 
     return (

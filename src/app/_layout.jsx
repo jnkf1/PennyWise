@@ -1,4 +1,6 @@
 import { Stack } from "expo-router";
+import { Image } from "expo-image";
+import { StyleSheet, Text, View } from "react-native";
 import { TransactionsProvider } from "../context/TransactionsContext";
 import { AuthProvider } from "../context/AuthContext";
 
@@ -18,7 +20,7 @@ export default function RootLayout() {
             name="index"
             options={{
               title: "Welcome",
-              headerShown: false
+              headerShown: false,
             }}
           />
           <Stack.Screen
@@ -30,6 +32,16 @@ export default function RootLayout() {
           <Stack.Screen
             name="dashboard"
             options={{
+              headerTitle: () => (
+                <View style={styles.headerTitle}>
+                  <Image
+                    source={require("../../assets/images/mascot.png")}
+                    style={styles.headerMascot}
+                    contentFit="contain"
+                  />
+                  <Text style={styles.headerText}>PennyWise</Text>
+                </View>
+              ),
               title: "PennyWise",
             }}
           />
@@ -50,3 +62,20 @@ export default function RootLayout() {
     </AuthProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  headerTitle: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  headerMascot: {
+    width: 38,
+    height: 32,
+    marginRight: 8,
+  },
+  headerText: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "700",
+  },
+});

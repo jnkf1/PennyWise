@@ -1,14 +1,18 @@
 // Imports
-import { StyleSheet, Text, View, } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import AppScreen from "../components/AppScreen";
 import AppButton from "../components/AppButton";
 import TransactionItem from "../components/TransactionItem";
 import { useTransactions } from "../context/TransactionsContext";
+import { useAuth } from "../context/AuthContext";
 import { router } from "expo-router";
 
 // Functional component
 export default function Dashboard() {
+  const { user } = useAuth();
   //Store transactions in state
   const {transactions, addTransaction} = useTransactions();
 
@@ -43,26 +47,51 @@ export default function Dashboard() {
   // Render the transaction lists with JSX.
   return (
     <AppScreen>
-      <Text style={styles.heading}>Dashboard</Text>
-      <Text style={styles.subtitle}>Here's where your money's going!</Text>
+      <View style={styles.headerRow}>
+        
+        <View style={styles.headerText}>
+          <Text style={styles.heading}>Hi {user.name}!</Text>
+          <Text style={styles.subtitle}>Here's where your money's going!</Text>
+        </View>
+        
+      </View>
+
       <View style={styles.WalletCard}>
-        <Text style={styles.cardLabel}>Available Balance</Text>
-        <Text style={styles.balanceNumber}>{balance} USD</Text>
-        <View style={styles.totalsRow}>
-          <View>
-            <Text style={styles.cardLabel}>Total Income</Text>
-            <Text style={styles.cardNumber}>{totalIncome} USD</Text>
-          </View>
-          <View>
-            <Text style={styles.cardLabel}>Total Expenses</Text>
-            <Text style={styles.cardNumber}>{totalExpenses} USD</Text>
-          </View>
-          <View>
-            <Text style={styles.cardLabel}>Total Saved</Text>
-            <Text style={styles.cardNumber}>{totalSaved} USD</Text>
-          </View>
+        <Text style={styles.cardLabel}>Total Balance (USD)</Text>
+        <Text style={styles.balanceNumber}>${balance}</Text>
+      </View>
+
+      <Pressable
+        style={styles.actionTile}
+        onPress={() => router.push("/add-transaction")}
+        accessibilityLabel="Add transaction"
+      >
+        <View style={styles.actionIcon}>
+          <Ionicons name="add" size={26} color="#123C2C" />
+        </View>
+        <Text style={styles.actionText}>Add Transaction</Text>
+        <Ionicons name="chevron-forward" size={20} color="#BCE8CE" />
+      </Pressable>
+
+      <Text style={styles.section}>Summary</Text>
+      <View style={styles.summaryCard}>
+        <View style={styles.summaryRow}>
+          <Ionicons name="arrow-down-circle" size={22} color="#176B4D" />
+          <Text style={styles.summaryLabel}>Income</Text>
+          <Text style={[styles.summaryAmount, styles.income]}>${totalIncome}</Text>
+        </View>
+        <View style={styles.summaryRow}>
+          <Ionicons name="arrow-up-circle" size={22} color="#B83E46" />
+          <Text style={styles.summaryLabel}>Expenses</Text>
+          <Text style={[styles.summaryAmount, styles.expense]}>-${totalExpenses}</Text>
+        </View>
+        <View style={[styles.summaryRow, styles.summaryRowLast]}>
+          <Ionicons name="wallet" size={22} color="#123C2C" />
+          <Text style={styles.summaryLabel}>Saved</Text>
+          <Text style={styles.summaryAmount}>${totalSaved}</Text>
         </View>
       </View>
+
       <Text style={styles.section}>Recent Transactions</Text>
       {transactions.length > 0 &&
         transactions.map((transaction) => {
@@ -79,51 +108,117 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    fontSize: 34,
-    fontWeight: "800",
-    color: "#203B35",
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
   },
-  section: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginTop: 24,
-    marginBottom: 12,
-    color: "#203B35",
+  headerText: {
+    flex: 1,
+  },
+  heading: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#123C2C",
   },
   subtitle: {
     fontSize: 15,
     color: "#61736b",
-    marginBottom: 20,
+    marginTop: 2,
+  },
+  mascot: {
+    width: 72,
+    height: 60,
+  },
+  section: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginTop: 24,
+    marginBottom: 12,
+    color: "#17241E",
   },
   WalletCard: {
-    backgroundColor: "#123C2C",
-    borderRadius: 16,
-    padding: 20,
-  },
-  balanceNumber: {
-    color: "#FFFFFF",
-    fontSize: 34,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 20,
-  },
-  totalsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: "#176B4D",
-    paddingTop: 16,
+    backgroundColor: "#176B4D",
+    borderRadius: 20,
+    padding: 22,
   },
   cardLabel: {
     color: "#BCE8CE",
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: "600",
   },
-  cardNumber: {
+  balanceNumber: {
     color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "bold",
-    marginTop: 2,
+    fontSize: 40,
+    fontWeight: "800",
+    marginTop: 6,
   },
-
+  actionTile: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#123C2C",
+    borderRadius: 16,
+    padding: 14,
+    marginTop: 12,
+  },
+  actionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#BCE8CE",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  actionText: {
+    flex: 1,
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  summaryCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EEF3EF",
+  },
+  summaryRowLast: {
+    borderBottomWidth: 0,
+  },
+  summaryLabel: {
+    flex: 1,
+    marginLeft: 10,
+    fontSize: 16,
+    color: "#17241E",
+  },
+  summaryAmount: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#17241E",
+  },
+  income: {
+    color: "#176B4D",
+  },
+  expense: {
+    color: "#B83E46",
+  },
+  emptyBox: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 24,
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 15,
+    color: "#61736b",
+    textAlign: "center",
+    marginTop: 8,
+  },
 });

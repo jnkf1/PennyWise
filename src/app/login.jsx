@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 
 import * as z from "zod";
 import AppButton from "../components/AppButton";
@@ -55,6 +56,14 @@ export default function LoginScreen() {
 
   return (
     <AppScreen>
+      <View style={styles.blobTop} />
+      <View style={styles.blobBottom} />
+      <Image
+        source={require("../../assets/images/mascot.png")}
+        style={styles.mascot}
+        contentFit="contain"
+        accessibilityLabel="PennyWise clown mascot"
+      />
       <Text style={styles.brand}>
         Penny<Text style={styles.brandAccent}>Wise</Text>
       </Text>
@@ -63,24 +72,26 @@ export default function LoginScreen() {
       <Text style={styles.label}>Email</Text>
 
       <AppTextInput
+        icon="mail-outline"
         value={email}
         autoComplete="email"
         autoCapitalize="none"
         autoCorrect={false}
         onChangeText={setEmail}
-        placeholder="Please enter your email address"
+        placeholder="Email"
         keyboardType="email-address"
       />
 
       <Text style={styles.label}>Password</Text>
       <AppTextInput
+        icon="lock-closed-outline"
         value={password}
         autoComplete="current-password"
         autoCapitalize="none"
         autoCorrect={false}
         secureTextEntry
         onChangeText={setPassword}
-        placeholder="Please enter your password"
+        placeholder="Password"
       />
 
       {/* Show form errors for all fields */}
@@ -92,13 +103,38 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  blobTop: {
+    position: "absolute",
+    top: -120,
+    right: -120,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: "#BCE8CE",
+  },
+  blobBottom: {
+    position: "absolute",
+    bottom: -140,
+    left: -140,
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: "#BCE8CE",
+    opacity: 0.6,
+  },
+  mascot: {
+    alignSelf: "center",
+    width: 170,
+    height: 140,
+    marginTop: 16,
+  },
   brand: {
     fontSize: 38,
     fontWeight: "bold",
     fontFamily: "serif",
     color: "#123C2C",
     textAlign: "center",
-    marginTop: 24,
+    marginTop: 4,
   },
   brandAccent: {
     color: "#B83E46",
