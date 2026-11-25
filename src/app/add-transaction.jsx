@@ -7,6 +7,7 @@ import AppButton from "../components/AppButton";
 import AppScreen from "../components/AppScreen";
 import AppTextInput from "../components/AppTextInput";
 import { useTransactions } from "../context/TransactionsContext";
+import OptionPicker from "../components/OptionPicker";
 
 export default function AddTransactionScreen() {
     const [title, setTitle] = useState("");
@@ -15,6 +16,8 @@ export default function AddTransactionScreen() {
     const { addTransaction } = useTransactions();
 
     const [error, setError] = useState("");
+    const [type, setType] = useState("expense");
+    
 
     //Form Validation using Zod
     const transactionSchema = z.object({
@@ -38,28 +41,31 @@ export default function AddTransactionScreen() {
             return;
         }
 
-        addTransaction({ title: title, amount: result.data.amount, type: "expense", currency: currency });
+        addTransaction({ title: title, amount: result.data.amount, type: "type", currency: currency });
         router.back();
     }
 
     return (
         <AppScreen>
-            <Text style={styles.heading}>Add Transaction</Text>
             <Text style={styles.subtitle}>Record money coming in, going out or set aside.</Text>
+
+            <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
 
             <View style={styles.formCard}>
                 <Text style={styles.label}>Title</Text>
 
                 <AppTextInput value={title}
+                    icon="create-outline"
                     onChangeText={setTitle}
-                    placeholder="e.g. "
+                    placeholder="e.g. Groceries"
                 />
 
                 <Text style={styles.label}>Amount</Text>
                 <AppTextInput
+                    icon="cash-outline"
                     value={amount}
                     onChangeText={setAmount}
-                    placeholder="Please enter the amount"
+                    placeholder="0.00"
                     keyboardType="numeric"
                     style={styles.amountInput}
                 />
@@ -81,7 +87,7 @@ const styles = StyleSheet.create({
         fontSize: 28, fontWeight: "800", color: "#123C2C"
     },
     subtitle: {
-        fontSize: 15, color: "#61736b", marginTop: 4, marginBottom: 20
+        fontSize: 15, color: "#61736b", marginBottom: 4
     },
     formCard: {
         backgroundColor: "white",

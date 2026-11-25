@@ -28,6 +28,11 @@ export default function Dashboard() {
       },
     });
   }
+
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  let monthIncome = 0;
+  let monthExpenses = 0;
+
   let totalIncome = 0;
   let totalExpenses = 0;
   let totalSaved = 0;
@@ -39,6 +44,14 @@ export default function Dashboard() {
       totalExpenses += transaction.amount;
     } else if (transaction.type === "savings") {
       totalSaved += transaction.amount;
+    }
+
+    if(transaction.date.startsWith(thisMonth)==true) {
+      if (transaction.type === "income") {
+        monthIncome += transaction.amount;
+      } else if (transaction.type === "expense") {
+        monthExpenses += transaction.amount;
+      }
     }
   }
 
@@ -57,8 +70,17 @@ export default function Dashboard() {
       </View>
 
       <View style={styles.WalletCard}>
-        <Text style={styles.cardLabel}>Total Balance (USD)</Text>
-        <Text style={styles.balanceNumber}>${balance}</Text>
+        <View style={styles.balanceColumn}>
+          <Text style={styles.cardLabel}>Total Balance (USD)</Text>
+          <Text style={styles.balanceNumber}>${balance}</Text>
+        </View>
+        <View style={styles.savedColumn}>
+          <View style={styles.savedLabelRow}>
+            <Ionicons name="wallet" size={14} color="#BCE8CE" />
+            <Text style={styles.savedLabel}>Saved</Text>
+          </View>
+          <Text style={styles.savedNumber}>${totalSaved}</Text>
+        </View>
       </View>
 
       <Pressable
@@ -73,26 +95,31 @@ export default function Dashboard() {
         <Ionicons name="chevron-forward" size={20} color="#BCE8CE" />
       </Pressable>
 
-      <Text style={styles.section}>Summary</Text>
+      <Text style={styles.section}>This Month</Text>
       <View style={styles.summaryCard}>
         <View style={styles.summaryRow}>
           <Ionicons name="arrow-down-circle" size={22} color="#176B4D" />
           <Text style={styles.summaryLabel}>Income</Text>
-          <Text style={[styles.summaryAmount, styles.income]}>${totalIncome}</Text>
-        </View>
-        <View style={styles.summaryRow}>
-          <Ionicons name="arrow-up-circle" size={22} color="#B83E46" />
-          <Text style={styles.summaryLabel}>Expenses</Text>
-          <Text style={[styles.summaryAmount, styles.expense]}>-${totalExpenses}</Text>
+          <Text style={[styles.summaryAmount, styles.income]}>${monthIncome}</Text>
         </View>
         <View style={[styles.summaryRow, styles.summaryRowLast]}>
-          <Ionicons name="wallet" size={22} color="#123C2C" />
-          <Text style={styles.summaryLabel}>Saved</Text>
-          <Text style={styles.summaryAmount}>${totalSaved}</Text>
+          <Ionicons name="arrow-up-circle" size={22} color="#B83E46" />
+          <Text style={styles.summaryLabel}>Expenses</Text>
+          <Text style={[styles.summaryAmount, styles.expense]}>-${monthExpenses}</Text>
         </View>
       </View>
 
-      <Text style={styles.section}>Recent Transactions</Text>
+      <View style={styles.sectionRow}>
+        <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <Pressable
+          onPress={() => router.push("/transactions")}
+          style={styles.viewAll}
+          accessibilityLabel="View all transactions"
+        >
+          <Text style={styles.viewAllText}>View All</Text>
+          <Ionicons name="chevron-forward" size={16} color="#176B4D" />
+        </Pressable>
+      </View>
       {transactions.length > 0 &&
         transactions.map((transaction) => {
           return (
@@ -142,6 +169,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#176B4D",
     borderRadius: 20,
     padding: 22,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  balanceColumn: {
+    flex: 1,
   },
   cardLabel: {
     color: "#BCE8CE",
@@ -150,9 +182,55 @@ const styles = StyleSheet.create({
   },
   balanceNumber: {
     color: "#FFFFFF",
-    fontSize: 40,
+    fontSize: 36,
     fontWeight: "800",
     marginTop: 6,
+  },
+  savedColumn: {
+    borderLeftWidth: 1,
+    borderLeftColor: "#2FA06F",
+    paddingLeft: 16,
+    marginLeft: 12,
+  },
+  savedLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  savedLabel: {
+    color: "#BCE8CE",
+    fontSize: 13,
+    fontWeight: "600",
+    marginLeft: 5,
+  },
+  savedNumber: {
+    color: "#FFFFFF",
+    fontSize: 20,
+    fontWeight: "800",
+    marginTop: 6,
+  },
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 24,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#17241E",
+  },
+  viewAll: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 44,
+    paddingLeft: 12,
+  },
+  viewAllText: {
+    color: "#176B4D",
+    fontSize: 15,
+    fontWeight: "700",
+    marginRight: 2,
   },
   actionTile: {
     flexDirection: "row",
