@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, View } from "react-native";
+import { colors } from "../constants/theme";
 
 export default function AppScreen(props) {
     const contentStyle = [styles.content, props.contentStyle];
@@ -15,7 +16,7 @@ export default function AppScreen(props) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#F6F8F4" },
+    container: { flex: 1, backgroundColor: colors.ivory },
     content: { flexGrow: 1, padding: 20, paddingBottom: 40 },
     centered: { justifyContent: "center", padding: 24 }
 })

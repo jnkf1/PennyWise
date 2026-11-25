@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
-import AppButton from "../components/AppButton";
+import AppButton from "../../../components/AppButton";
 
 export default function TransactionDetailsScreen() {
     const params = useLocalSearchParams();
@@ -17,7 +17,7 @@ export default function TransactionDetailsScreen() {
     type = params.transactionType;
     date = params.transactionDate;
     currency = params.transactionCurrency;
-    id = params.transactionId;
+    id = params.id;
   
 
 

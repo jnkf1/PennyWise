@@ -3,11 +3,11 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import * as z from "zod";
-import AppButton from "../components/AppButton";
-import AppScreen from "../components/AppScreen";
-import AppTextInput from "../components/AppTextInput";
-import { useTransactions } from "../context/TransactionsContext";
-import OptionPicker from "../components/OptionPicker";
+import AppButton from "../../components/AppButton";
+import AppScreen from "../../components/AppScreen";
+import AppTextInput from "../../components/AppTextInput";
+import { useTransactions } from "../../context/TransactionsContext";
+import OptionPicker from "../../components/OptionPicker";
 
 export default function AddTransactionScreen() {
     const [title, setTitle] = useState("");

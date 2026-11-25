@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
-import AppScreen from "../components/AppScreen";
-import AppButton from "../components/AppButton";
-import TransactionItem from "../components/TransactionItem";
-import { useTransactions } from "../context/TransactionsContext";
-import { useAuth } from "../context/AuthContext";
+import AppScreen from "../../../components/AppScreen";
+import AppButton from "../../../components/AppButton";
+import TransactionItem from "../../../components/TransactionItem";
+import { useTransactions } from "../../../context/TransactionsContext";
+import { useAuth } from "../../../context/AuthContext";
 import { router } from "expo-router";
 
 // Functional component
@@ -18,8 +18,8 @@ export default function Dashboard() {
 
   function openTransactionDetails(transaction) {
     router.push({
-      pathname: "/transaction-details",
-      params: { transactionId: transaction.id, 
+      pathname: "/transaction/[id]",
+      params: { id: transaction.id, 
         transactionTitle: transaction.title, 
         transactionAmount: transaction.amount, 
         transactionType: transaction.type, 
@@ -85,7 +85,7 @@ export default function Dashboard() {
 
       <Pressable
         style={styles.actionTile}
-        onPress={() => router.push("/add-transaction")}
+        onPress={() => router.push("/transaction-form")}
         accessibilityLabel="Add transaction"
       >
         <View style={styles.actionIcon}>

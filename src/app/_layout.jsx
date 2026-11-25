@@ -30,7 +30,7 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
-            name="dashboard"
+            name="(app)/(tabs)/dashboard"
             options={{
               headerTitle: () => (
                 <View style={styles.headerTitle}>
@@ -46,13 +46,13 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
-            name="transaction-details"
+            name="(app)/transaction/[id]"
             options={{
               title: "Transaction Details",
             }}
           />
           <Stack.Screen
-            name="add-transaction"
+            name="(app)/transaction-form"
             options={{
               title: "Add Transaction",
             }}

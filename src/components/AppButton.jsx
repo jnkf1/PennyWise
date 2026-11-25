@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native";
+import { colors } from "../constants/theme";
 
 export default function AppButton(props) {
     return (
@@ -12,9 +13,9 @@ export default function AppButton(props) {
 
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: "#176B4D", padding: 16, borderRadius: 14, marginVertical: 6, alignItems: "center", minHeight: 48
+        backgroundColor: colors.emerald, padding: 16, borderRadius: 14, marginVertical: 6, alignItems: "center", minHeight: 48
     },
     buttonText: {
-        color: "white", fontSize: 17, fontWeight: "700"
+        color: colors.white, fontSize: 17, fontWeight: "700"
     },
 })
