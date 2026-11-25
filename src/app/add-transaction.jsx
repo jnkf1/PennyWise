@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import * as z from "zod";
 import AppButton from "../components/AppButton";
@@ -42,28 +42,32 @@ export default function AddTransactionScreen() {
     return (
         <AppScreen>
             <Text style={styles.heading}>Add Transaction</Text>
+            <Text style={styles.subtitle}>Record money coming in, going out or set aside.</Text>
 
-            <Text style={styles.label}>Title</Text>
+            <View style={styles.formCard}>
+                <Text style={styles.label}>Title</Text>
 
-            <AppTextInput value={title}
-                onChangeText={setTitle}
-                placeholder="Please enter your email address"
-            />
+                <AppTextInput value={title}
+                    onChangeText={setTitle}
+                    placeholder="Please enter your email address"
+                />
 
-            <Text style={styles.label}>Amount</Text>
-            <AppTextInput
-                value={amount}
-                onChangeText={setAmount}
-                placeholder="Please enter the amount"
-                keyboardType="numeric"
-            />
+                <Text style={styles.label}>Amount</Text>
+                <AppTextInput
+                    value={amount}
+                    onChangeText={setAmount}
+                    placeholder="Please enter the amount"
+                    keyboardType="numeric"
+                    style={styles.amountInput}
+                />
+            </View>
 
             {/* Show form errors for all fields */}
             {error.length > 0 &&
                 <Text style={styles.error}>{error}</Text>
             }
 
-            <AppButton text="Submit" onPress={handleLogin} />
+            <AppButton text="Submit" onPress={handleLogin} style={styles.saveButton} />
         </AppScreen>
     )
 }
@@ -71,14 +75,38 @@ export default function AddTransactionScreen() {
 const styles = StyleSheet.create({
 
     heading: {
-        fontSize: 20, fontWeight: "bold", color: "#203B35", marginBottom: 24
+        fontSize: 28, fontWeight: "800", color: "#123C2C"
+    },
+    subtitle: {
+        fontSize: 15, color: "#61736b", marginTop: 4, marginBottom: 20
+    },
+    formCard: {
+        backgroundColor: "white",
+        borderRadius: 16,
+        padding: 16,
+        paddingTop: 8
     },
     label: {
-        fontSize: 16,
-        color: "#203B35", marginTop: 12
+        fontSize: 13,
+        fontWeight: "600",
+        color: "#61736b",
+        marginTop: 12
     },
-
+    amountInput: {
+        fontSize: 24,
+        fontWeight: "700"
+    },
     error: {
-        color: "#A03026"
+        color: "#B83E46",
+        backgroundColor: "#FBECEC",
+        borderRadius: 10,
+        padding: 12,
+        marginTop: 16,
+        fontSize: 15
+    },
+    saveButton: {
+        backgroundColor: "#176B4D",
+        marginTop: 20,
+        padding: 16
     }
 })
