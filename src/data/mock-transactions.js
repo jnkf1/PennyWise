@@ -1,6 +1,5 @@
-import type { Transaction } from '../types/transaction';
 
-export const mockTransactions: Transaction[] = [
+export const mockTransactions = [
   {
     id: '1',
     type: 'income',
@@ -29,8 +28,8 @@ export const mockTransactions: Transaction[] = [
     amount: 550,
     currency: 'EUR',
     date: '2026-11-22',
-    createdAt: '2026-1-22T07:00:00.000Z',
-    updatedAt: '2026-1-22T07:00:00.000Z',
+    createdAt: '2026-11-22T07:00:00.000Z',
+    updatedAt: '2026-11-22T07:00:00.000Z',
   },
 
   {
