@@ -6,15 +6,13 @@ import * as z from "zod";
 import AppButton from "../components/AppButton";
 import AppScreen from "../components/AppScreen";
 import AppTextInput from "../components/AppTextInput";
+import { user } from "../data/mock-user";
 
 export default function LoginScreen() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     const [error, setError] = useState("");
-
-    const mockEmail = "pennywise@example.com";
-    const mockPassword = "pennywise1234";
 
     //Form Validation using Zod
     const loginSchema = z.object({
@@ -38,7 +36,7 @@ export default function LoginScreen() {
             return;
         }
 
-        if (email !== mockEmail || password !== mockPassword) {
+        if (email !== user.email || password !== user.password) {
             setError("Email or password is incorrect.")
             return;
         }

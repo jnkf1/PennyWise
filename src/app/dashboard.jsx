@@ -1,22 +1,26 @@
 // Imports
 import { StyleSheet, Text, View} from "react-native";
-//Import useState to persist values across re-renders
-import { useState } from "react";
 
 import AppScreen from "../components/AppScreen";
 import TransactionItem from "../components/TransactionItem";
-import { mockTransactions } from "../data/mock-transactions";
+import { useTransactions } from "../context/TransactionsContext";
 import { router } from "expo-router";
 
 // Functional component
 export default function Dashboard() {
   //Store transactions in state
-  const [transactions, setTransactions] = useState(mockTransactions);
+  const {transactions, addTransaction} = useTransactions();
 
   function openTransactionDetails(transaction) {
     router.push({
       pathname: "/transaction-details",
-      params: { transaction },
+      params: { transactionId: transaction.id, 
+        transactionTitle: transaction.title, 
+        transactionAmount: transaction.amount, 
+        transactionType: transaction.type, 
+        transactionDate: transaction.date, 
+        transactionCurrency: transaction.currency 
+      },
     });
   }
   let totalIncome = 0;

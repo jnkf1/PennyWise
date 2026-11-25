@@ -1,7 +1,9 @@
 import { Stack } from "expo-router";
+import {TransactionsProvider} from "../context/TransactionsContext";
 
 export default function RootLayout() {
     return (
+        <TransactionsProvider>
         <Stack screenOptions={{
             headerStyle: {
                 backgroundColor: "#203B35",
@@ -16,8 +18,12 @@ export default function RootLayout() {
                 title: "Login"
             }} />
             <Stack.Screen name="dashboard" options={{
-                title: "Pennywise"
+                title: "PennyWise"
+            }} />
+            <Stack.Screen name="transaction-details" options={{
+                title: "Transaction Details"
             }} />
         </Stack>
+        </TransactionsProvider>
     )
 }
