@@ -15,7 +15,7 @@ export default function AppScreen(props) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#F5F3EE" },
+    container: { flex: 1, backgroundColor: "#F6F8F4" },
     content: { flexGrow: 1, padding: 20, paddingBottom: 40 },
     centered: { justifyContent: "center", padding: 24 }
 })

@@ -12,9 +12,9 @@ export default function AppButton(props) {
 
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: "#285548", padding: 12, borderRadius: 12, marginVertical: 6, alignItems: "center", minHeight: 44
+        backgroundColor: "#176B4D", padding: 16, borderRadius: 14, marginVertical: 6, alignItems: "center", minHeight: 48
     },
     buttonText: {
-        color: "white", fontSize: 16, fontWeight: "600"
+        color: "white", fontSize: 17, fontWeight: "700"
     },
 })

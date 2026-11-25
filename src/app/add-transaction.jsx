@@ -49,7 +49,7 @@ export default function AddTransactionScreen() {
 
                 <AppTextInput value={title}
                     onChangeText={setTitle}
-                    placeholder="Please enter your email address"
+                    placeholder="e.g. "
                 />
 
                 <Text style={styles.label}>Amount</Text>
@@ -67,7 +67,7 @@ export default function AddTransactionScreen() {
                 <Text style={styles.error}>{error}</Text>
             }
 
-            <AppButton text="Submit" onPress={handleLogin} style={styles.saveButton} />
+            <AppButton text="Save Transaction" onPress={handleSave} style={styles.saveButton} />
         </AppScreen>
     )
 }

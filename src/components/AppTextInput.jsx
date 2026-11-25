@@ -4,6 +4,7 @@ export default function AppTextInput(props) {
     return (
         <TextInput
             placeholder={props.placeholder}
+            placeholderTextColor="#8A9A91"
             keyboardType={props.keyboardType}
             secureTextEntry={props.secureTextEntry}
             onChangeText={props.onChangeText}
@@ -22,11 +23,11 @@ const styles = StyleSheet.create({
     input: {
         backgroundColor: "white",
         padding: 14,
-        borderRadius: 10,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: "#A9BCAF",
+        borderColor: "#D5E3D9",
         marginVertical: 8,
         fontSize: 17,
-        color: "#203B35"
+        color: "#17241E"
     },
 })

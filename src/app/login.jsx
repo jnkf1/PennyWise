@@ -55,7 +55,10 @@ export default function LoginScreen() {
 
   return (
     <AppScreen>
-      <Text style={styles.heading}>Welcome back!</Text>
+      <Text style={styles.brand}>
+        Penny<Text style={styles.brandAccent}>Wise</Text>
+      </Text>
+      <Text style={styles.heading}>Log In</Text>
 
       <Text style={styles.label}>Email</Text>
 
@@ -83,25 +86,46 @@ export default function LoginScreen() {
       {/* Show form errors for all fields */}
       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
 
-      <AppButton text="Submit" onPress={handleLogin} />
+      <AppButton text="Log In" onPress={handleLogin} style={styles.submit} />
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    fontSize: 20,
+  brand: {
+    fontSize: 38,
     fontWeight: "bold",
-    color: "#203B35",
+    fontFamily: "serif",
+    color: "#123C2C",
+    textAlign: "center",
+    marginTop: 24,
+  },
+  brandAccent: {
+    color: "#B83E46",
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#17241E",
+    textAlign: "center",
+    marginTop: 12,
     marginBottom: 24,
   },
   label: {
-    fontSize: 16,
-    color: "#203B35",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#61736b",
     marginTop: 12,
   },
-
   error: {
-    color: "#A03026",
+    color: "#B83E46",
+    backgroundColor: "#FBECEC",
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 12,
+    fontSize: 15,
+  },
+  submit: {
+    marginTop: 20,
   },
 });
