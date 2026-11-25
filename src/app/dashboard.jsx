@@ -1,7 +1,8 @@
 // Imports
-import { StyleSheet, Text, View} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import AppScreen from "../components/AppScreen";
+import AppButton from "../components/AppButton";
 import TransactionItem from "../components/TransactionItem";
 import { useTransactions } from "../context/TransactionsContext";
 import { router } from "expo-router";
@@ -62,7 +63,16 @@ export default function Dashboard() {
           </View>
         </View>
       </View>
-      <Text style={styles.section}>Recent Transactions</Text>
+      <View style={styles.sectionRow}>
+        <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <Pressable
+          style={styles.addButton}
+          onPress={() => router.push("/add-transaction")}
+          accessibilityLabel="Add transaction"
+        >
+          <Text style={styles.addButtonText}>+</Text>
+        </Pressable>
+      </View>
       {transactions.length > 0 &&
         transactions.map((transaction) => {
           return (
@@ -89,6 +99,32 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 12,
     color: "#203B35",
+  },
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 24,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#203B35",
+  },
+  addButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#176B4D",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addButtonText: {
+    color: "#FFFFFF",
+    fontSize: 28,
+    lineHeight: 30,
+    fontWeight: "600",
   },
   subtitle: {
     fontSize: 15,

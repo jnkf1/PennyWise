@@ -23,6 +23,9 @@ export default function RootLayout() {
             <Stack.Screen name="transaction-details" options={{
                 title: "Transaction Details"
             }} />
+            <Stack.Screen name="add-transaction" options={{
+                title: "Add Transaction"
+            }} />
         </Stack>
         </TransactionsProvider>
     )
