@@ -17,7 +17,6 @@ export const tabBarStyles = StyleSheet.create({
     borderTopWidth: 0,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
-    height: 78,
     paddingTop: 8,
     paddingHorizontal: 6,
     shadowColor: colors.forest,
@@ -61,6 +60,10 @@ export const tabBarStyles = StyleSheet.create({
     backgroundColor: colors.forest,
   },
 });
+
+// Height of the bar's own content. The layout adds the phone's bottom inset
+// (gesture bar or back/home buttons) on top of this, so nothing is covered.
+export const tabBarContentHeight = 66;
 
 // Size and colour of the "+" icon inside the centre button.
 export const centerIcon = {

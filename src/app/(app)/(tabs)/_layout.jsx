@@ -1,7 +1,8 @@
 import { Tabs, router } from 'expo-router';
 import { Pressable, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { tabBarStyles, tabBarColors, centerIcon } from '../../../constants/tabBarStyles';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tabBarStyles, tabBarColors, centerIcon, tabBarContentHeight } from '../../../constants/tabBarStyles';
 
 function AddButton() {
     return (
@@ -22,12 +23,22 @@ function AddButton() {
 }
 
 export default function TabsLayout() {
+    // Space taken by the phone's own bottom bar (back / home buttons or gesture bar)
+    const insets = useSafeAreaInsets();
+
     return (
         <Tabs
             screenOptions={{
                 // The root Stack already shows the PennyWise header for the tabs.
                 headerShown: false,
-                tabBarStyle: tabBarStyles.bar,
+                // Make the bar taller by the phone's bottom inset so its buttons stay visible
+                tabBarStyle: [
+                    tabBarStyles.bar,
+                    {
+                        height: tabBarContentHeight + insets.bottom,
+                        paddingBottom: insets.bottom,
+                    },
+                ],
                 tabBarItemStyle: tabBarStyles.item,
                 tabBarLabelStyle: tabBarStyles.label,
                 tabBarActiveTintColor: tabBarColors.active,

@@ -83,9 +83,17 @@ export function TransactionsProvider(props) {
     setTransactions(updatedList);
   }
 
+  // Remove one transaction by keeping every other one.
+  function deleteTransaction(id) {
+    const remaining = transactions.filter((t) => {
+      return t.id !== id;
+    });
+    setTransactions(remaining);
+  }
+
   return (
     <TransactionsContext.Provider
-      value={{ transactions, setTransactions, addTransaction, updateTransaction, isLoading }}
+      value={{ transactions, setTransactions, addTransaction, updateTransaction, deleteTransaction, isLoading }}
     >
       {props.children}
     </TransactionsContext.Provider>

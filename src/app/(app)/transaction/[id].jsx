@@ -1,6 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
@@ -9,7 +9,7 @@ import { useTransactions } from "../../../context/TransactionsContext";
 
 export default function TransactionDetailsScreen() {
     const params = useLocalSearchParams();
-    const { transactions } = useTransactions();
+    const { transactions, deleteTransaction } = useTransactions();
 
     // Read the transaction from shared state so edits show up here straight away
     const transaction = transactions.find((t) => t.id === params.id);
@@ -22,14 +22,8 @@ export default function TransactionDetailsScreen() {
         }
     }
 
-    function openEdit() {
-        router.push({
-            pathname: "/transaction-form",
-            params: { id: transaction.id },
-        });
-    }
-
-    // The transaction may be missing, for example after it was deleted
+    // The transaction may be missing, for example right after it was deleted.
+    // This check must stay above every use of transaction.id or transaction.title.
     if (transaction === undefined) {
         return (
             <AppScreen centered={true}>
@@ -41,6 +35,35 @@ export default function TransactionDetailsScreen() {
                 <AppButton text="Back to dashboard" onPress={goBack} />
             </AppScreen>
         );
+    }
+
+    // Copy the values the buttons need, now that we know the transaction exists
+    const transactionId = transaction.id;
+    const transactionTitle = transaction.title;
+
+    function openEdit() {
+        router.push({
+            pathname: "/transaction-form",
+            params: { id: transactionId },
+        });
+    }
+
+    // Ask before deleting, because a delete cannot be undone
+    function confirmDelete() {
+        Alert.alert(
+            "Delete transaction?",
+            `"${transactionTitle}" will be removed. This cannot be undone.`,
+            [
+                { text: "Cancel", style: "cancel" },
+                { text: "Delete", style: "destructive", onPress: handleDelete },
+            ]
+        );
+    }
+
+    function handleDelete() {
+        // Leave this screen first, so it does not show "not found" for a moment
+        goBack();
+        deleteTransaction(transactionId);
     }
 
     // Styling only: pick the icon, colours and sign that match the transaction type
@@ -100,15 +123,26 @@ export default function TransactionDetailsScreen() {
                 )}
             </View>
 
-            <Pressable
-                style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
-                onPress={openEdit}
-                accessibilityRole="button"
-                accessibilityLabel="Edit transaction"
-            >
-                <Ionicons name="create-outline" size={20} color={colors.white} />
-                <Text style={styles.editButtonText}>Edit</Text>
-            </Pressable>
+            <View style={styles.actions}>
+                <Pressable
+                    style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
+                    onPress={openEdit}
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit transaction"
+                >
+                    <Ionicons name="create-outline" size={20} color={colors.white} />
+                    <Text style={styles.editButtonText}>Edit</Text>
+                </Pressable>
+                <Pressable
+                    style={({ pressed }) => [styles.deleteButton, pressed && styles.deleteButtonPressed]}
+                    onPress={confirmDelete}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete transaction"
+                >
+                    <Ionicons name="trash-outline" size={20} color={colors.coral} />
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                </Pressable>
+            </View>
         </AppScreen>
     )
 }
@@ -180,14 +214,40 @@ const styles = StyleSheet.create({
         color: colors.ink,
         marginTop: 8
     },
+    actions: {
+        flexDirection: "row",
+        marginTop: 24
+    },
     editButton: {
+        flex: 1,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colors.emerald,
         borderRadius: 14,
         minHeight: 52,
-        marginTop: 24
+        marginRight: 6
+    },
+    deleteButton: {
+        flex: 1,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.white,
+        borderWidth: 1.5,
+        borderColor: colors.coral,
+        borderRadius: 14,
+        minHeight: 52,
+        marginLeft: 6
+    },
+    deleteButtonPressed: {
+        backgroundColor: colors.coralTint
+    },
+    deleteButtonText: {
+        color: colors.coral,
+        fontSize: 17,
+        fontWeight: "700",
+        marginLeft: 8
     },
     editButtonPressed: {
         backgroundColor: colors.forest
