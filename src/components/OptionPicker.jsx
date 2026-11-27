@@ -22,7 +22,15 @@ export default function OptionPicker({ options, onChange, selected }) {
             onPress={() => onChange(option)}
             style={[getStyle(option)]}
           >
-            <Text style={getTextStyle(option)}>{option}</Text>
+            {/* Keep each label on one line; shrink it slightly if the button is narrow */}
+            <Text
+              style={getTextStyle(option)}
+              numberOfLines={1}
+              adjustsFontSizeToFit={true}
+              minimumFontScale={0.8}
+            >
+              {option}
+            </Text>
           </Pressable>
         );
       })}
@@ -41,6 +49,7 @@ const styles = StyleSheet.create({
   filterButton: {
     flex: 1,
     paddingVertical: 10,
+    paddingHorizontal: 4,
     borderRadius: 10,
     alignItems: "center",
   },

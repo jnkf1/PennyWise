@@ -46,6 +46,12 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
+            name="(app)/transactions"
+            options={{
+              title: "All Transactions",
+            }}
+          />
+          <Stack.Screen
             name="(app)/transaction/[id]"
             options={{
               title: "Transaction Details",

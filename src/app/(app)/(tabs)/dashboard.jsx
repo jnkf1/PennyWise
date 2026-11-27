@@ -120,8 +120,14 @@ export default function Dashboard() {
           <Ionicons name="chevron-forward" size={16} color="#176B4D" />
         </Pressable>
       </View>
-      {transactions.length > 0 &&
-        transactions.map((transaction) => {
+      {transactions.length === 0 && (
+        <View style={styles.emptyBox}>
+          <Ionicons name="receipt-outline" size={32} color="#61736b" />
+          <Text style={styles.emptyText}>No transactions yet. Add your first one above.</Text>
+        </View>
+      )}
+      {/* Only the 5 newest here; "View All" shows the full list */}
+      {transactions.slice(0, 5).map((transaction) => {
           return (
             <TransactionItem
               key={transaction.id}
