@@ -2,11 +2,42 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { mockTransactions } from "../data/mock-transactions";
 import { loadData, saveData } from "../lib/storage";
 
+const TRANSACTIONS_KEY = "transactions";
 const TransactionsContext = createContext(null);
 
 
 export function TransactionsProvider(props) {
   const [transactions, setTransactions] = useState(mockTransactions);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadTransactions() {
+      try {
+        const savedTransactions = await loadData(TRANSACTIONS_KEY);
+        if (savedTransactions !== null) {
+          setTransactions(savedTransactions);
+        }
+      } catch (error) {
+        console.error("Error loading transactions:", error);
+      }
+      finally {
+        setIsLoading(false);
+      }
+    }
+    loadTransactions();
+  }, []);
+
+  useEffect( () => {
+      if (isLoading) {  
+        return;
+      }
+      saveData(TRANSACTIONS_KEY, transactions)  
+      .catch((error) => {
+      console.error("Error saving transactions:", error);
+      })
+  }, 
+  [transactions, isLoading]);
+    
 
   function addTransaction(transaction) {
     const id = transactions.map((t) => {
@@ -54,7 +85,7 @@ export function TransactionsProvider(props) {
 
   return (
     <TransactionsContext.Provider
-      value={{ transactions, setTransactions, addTransaction, updateTransaction }}
+      value={{ transactions, setTransactions, addTransaction, updateTransaction, isLoading }}
     >
       {props.children}
     </TransactionsContext.Provider>
