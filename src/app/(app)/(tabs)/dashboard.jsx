@@ -63,7 +63,7 @@ export default function Dashboard() {
       <View style={styles.headerRow}>
         
         <View style={styles.headerText}>
-          <Text style={styles.heading}>Hi {user.name}!</Text>
+          <Text style={styles.heading}>Hi {user ? user.name : ""}!</Text>
           <Text style={styles.subtitle}>Here's where your money's going!</Text>
         </View>
         
