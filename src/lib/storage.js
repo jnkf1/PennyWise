@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export async function loadData(key) {
   try {
     const data = await AsyncStorage.getItem(key);
-    return data ? JSON.parse(data) : [];
+    return data ? JSON.parse(data) : null;
   } catch (error) {
     console.error("Error loading data:", error);
     throw error;

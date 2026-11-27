@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -9,22 +9,30 @@ import AppTextInput from "../../components/AppTextInput";
 import { useTransactions } from "../../context/TransactionsContext";
 import OptionPicker from "../../components/OptionPicker";
 
-export default function AddTransactionScreen() {
-    const [title, setTitle] = useState("");
-    const [amount, setAmount] = useState("");
-    const [currency, setCurrency] = useState("USD");
-    const { addTransaction } = useTransactions();
-
-    const [error, setError] = useState("");
-    const [type, setType] = useState("expense");
-    
-
-    //Form Validation using Zod
-    const transactionSchema = z.object({
-    title: z.string().min(1, "Enter a title"),
-    amount: z.coerce.number().positive("Enter an amount above 0")
+//Form Validation using Zod
+const transactionSchema = z.object({
+    title: z.string().trim().min(1, "Enter a title"),
+    amount: z.coerce.number("Enter the amount as a number").positive("Enter an amount above 0"),
+    notes: z.string().trim().max(200, "Keep the note under 200 characters")
 })
 
+// One screen for both adding and editing.
+// When it is opened with an id, it edits that transaction.
+export default function TransactionFormScreen() {
+    const params = useLocalSearchParams();
+    const { transactions, addTransaction, updateTransaction } = useTransactions();
+
+    // The transaction being edited, or undefined when adding a new one
+    const existing = transactions.find((t) => t.id === params.id);
+    const isEditing = existing !== undefined;
+
+    const [title, setTitle] = useState(isEditing ? existing.title : "");
+    const [amount, setAmount] = useState(isEditing ? String(existing.amount) : "");
+    const [currency] = useState(isEditing ? existing.currency : "USD");
+    const [type, setType] = useState(isEditing ? existing.type : "expense");
+    const [notes, setNotes] = useState(isEditing && existing.notes ? existing.notes : "");
+
+    const [error, setError] = useState("");
 
     function handleSave() {
 
@@ -33,7 +41,8 @@ export default function AddTransactionScreen() {
         //Check the values against the zod schema
         const result = transactionSchema.safeParse({
             title: title,
-            amount: amount
+            amount: amount,
+            notes: notes
         })
 
         if (result.success === false) {
@@ -41,13 +50,31 @@ export default function AddTransactionScreen() {
             return;
         }
 
-        addTransaction({ title: title, amount: result.data.amount, type: type, currency: currency });
+        const values = {
+            title: result.data.title,
+            amount: result.data.amount,
+            type: type,
+            currency: currency,
+            notes: result.data.notes
+        };
+
+        if (isEditing) {
+            updateTransaction(existing.id, values);
+        } else {
+            addTransaction(values);
+        }
         router.back();
     }
 
     return (
         <AppScreen>
-            <Text style={styles.subtitle}>Record money coming in, going out or set aside.</Text>
+            <Stack.Screen options={{ title: isEditing ? "Edit Transaction" : "Add Transaction" }} />
+
+            <Text style={styles.subtitle}>
+                {isEditing
+                    ? "Change the details, then save."
+                    : "Record money coming in, going out or set aside."}
+            </Text>
 
             <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
 
@@ -60,7 +87,7 @@ export default function AddTransactionScreen() {
                     placeholder="e.g. Groceries"
                 />
 
-                <Text style={styles.label}>Amount</Text>
+                <Text style={styles.label}>Amount ({currency})</Text>
                 <AppTextInput
                     icon="cash-outline"
                     value={amount}
@@ -69,6 +96,17 @@ export default function AddTransactionScreen() {
                     keyboardType="numeric"
                     style={styles.amountInput}
                 />
+
+                <Text style={styles.label}>Notes (optional)</Text>
+                <AppTextInput
+                    icon="document-text-outline"
+                    value={notes}
+                    onChangeText={setNotes}
+                    placeholder="e.g. Dinner with friends"
+                    multiline={true}
+                    maxLength={200}
+                    style={styles.notesInput}
+                />
             </View>
 
             {/* Show form errors for all fields */}
@@ -76,7 +114,11 @@ export default function AddTransactionScreen() {
                 <Text style={styles.error}>{error}</Text>
             }
 
-            <AppButton text="Save Transaction" onPress={handleSave} style={styles.saveButton} />
+            <AppButton
+                text={isEditing ? "Save Changes" : "Save Transaction"}
+                onPress={handleSave}
+                style={styles.saveButton}
+            />
         </AppScreen>
     )
 }
@@ -104,6 +146,10 @@ const styles = StyleSheet.create({
     amountInput: {
         fontSize: 24,
         fontWeight: "700"
+    },
+    notesInput: {
+        minHeight: 80,
+        textAlignVertical: "top"
     },
     error: {
         color: "#B83E46",

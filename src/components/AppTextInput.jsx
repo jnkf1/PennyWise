@@ -18,6 +18,8 @@ export default function AppTextInput(props) {
                 autoCapitalize={props.autoCapitalize}
                 autoComplete={props.autoComplete}
                 autoCorrect={props.autoCorrect}
+                multiline={props.multiline}
+                maxLength={props.maxLength}
                 style={[styles.input, props.style]}
 
             />
