@@ -41,7 +41,7 @@ export default function AddTransactionScreen() {
             return;
         }
 
-        addTransaction({ title: title, amount: result.data.amount, type: "type", currency: currency });
+        addTransaction({ title: title, amount: result.data.amount, type: type, currency: currency });
         router.back();
     }
 

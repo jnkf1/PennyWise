@@ -30,7 +30,7 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
-            name="(app)/(tabs)/dashboard"
+            name="(app)/(tabs)"
             options={{
               headerTitle: () => (
                 <View style={styles.headerTitle}>
