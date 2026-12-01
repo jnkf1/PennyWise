@@ -8,6 +8,11 @@ import AppScreen from "../../components/AppScreen";
 import AppTextInput from "../../components/AppTextInput";
 import { useTransactions } from "../../context/TransactionsContext";
 import OptionPicker from "../../components/OptionPicker";
+import { currencies, formatUsd, toUsd } from "../../constants/currencies";
+import { getSavedForGoal, getSavedWithoutGoal } from "../../lib/savings";
+import { useGoals } from "../../context/GoalsContext";
+import { useWallets } from "../../context/WalletsContext";
+import ChipPicker from "../../components/ChipPicker";
 
 //Form Validation using Zod
 const transactionSchema = z.object({
@@ -26,13 +31,92 @@ export default function TransactionFormScreen() {
     const existing = transactions.find((t) => t.id === params.id);
     const isEditing = existing !== undefined;
 
-    const [title, setTitle] = useState(isEditing ? existing.title : "");
+    // The savings goal this transaction starts with, if any.
+    // It comes from the transaction when editing, or from "Add Money" on the Savings tab.
+    const { goals } = useGoals();
+    const startGoalId = isEditing ? existing.goalId : params.goalId;
+    const startGoal = goals.find((g) => g.id === startGoalId);
+
+    // Adding money to a goal starts as a savings transaction named after the goal
+    let startTitle = "";
+    let startType = "expense";
+    if (isEditing) {
+        startTitle = existing.title;
+        startType = existing.type;
+    } else if (params.mode === "withdraw") {
+        // Opened from the Withdraw button on the Savings tab
+        startTitle = "Withdrawal";
+        startType = "withdrawal";
+    } else if (startGoal !== undefined) {
+        startTitle = startGoal.title;
+        startType = "savings";
+    }
+
+    // The goal picked in the form. null means the savings belong to no goal.
+    const [selectedGoalId, setSelectedGoalId] = useState(startGoal !== undefined ? startGoal.id : null);
+
+    // The wallet this transaction starts with, if any.
+    // It comes from the transaction when editing, or from "Add Transaction" on a wallet.
+    const { wallets } = useWallets();
+    const startWalletId = isEditing ? existing.walletId : params.walletId;
+    const startWallet = wallets.find((w) => w.id === startWalletId);
+
+    // The wallet picked in the form. null means no wallet.
+    const [selectedWalletId, setSelectedWalletId] = useState(startWallet !== undefined ? startWallet.id : null);
+
+    // A new transaction opened from a wallet starts in that wallet's currency
+    let startCurrency = "USD";
+    if (isEditing) {
+        startCurrency = existing.currency;
+    } else if (startWallet !== undefined) {
+        startCurrency = startWallet.currency;
+    }
+
+    const [title, setTitle] = useState(startTitle);
     const [amount, setAmount] = useState(isEditing ? String(existing.amount) : "");
-    const [currency] = useState(isEditing ? existing.currency : "USD");
-    const [type, setType] = useState(isEditing ? existing.type : "expense");
+    const [currency, setCurrency] = useState(startCurrency);
+    const [type, setType] = useState(startType);
     const [notes, setNotes] = useState(isEditing && existing.notes ? existing.notes : "");
 
     const [error, setError] = useState("");
+
+    // A withdrawal moves money out of savings and back into a wallet.
+    // It keeps that type: the type picker is hidden for it.
+    const isWithdrawal = type === "withdrawal";
+
+    // Styling only: say what the wallet is used for with each type.
+    // Income goes into a wallet; expenses and savings come out of one.
+    let walletLabel = "Pay from wallet";
+    if (type === "income" || isWithdrawal) {
+        walletLabel = "Add to wallet";
+    }
+    if (type === "savings") {
+        walletLabel = "Take from wallet";
+    }
+
+    // Styling only: the wording for adding, editing and withdrawing
+    let screenTitle = "Add Transaction";
+    let subtitle = "Record money coming in, going out or set aside.";
+    let saveText = "Save Transaction";
+    if (isWithdrawal) {
+        screenTitle = "Withdraw Savings";
+        subtitle = "Move money out of your savings and back into a wallet.";
+        saveText = "Withdraw";
+    }
+    if (isEditing) {
+        screenTitle = isWithdrawal ? "Edit Withdrawal" : "Edit Transaction";
+        subtitle = "Change the details, then save.";
+        saveText = "Save Changes";
+    }
+
+    // Picking a wallet also switches the currency to that wallet's currency
+    function pickWallet(walletId) {
+        setSelectedWalletId(walletId);
+        const wallet = wallets.find((w) => w.id === walletId);
+        if (wallet !== undefined) {
+            setCurrency(wallet.currency);
+        }
+    }
 
     function handleSave() {
 
@@ -50,12 +134,34 @@ export default function TransactionFormScreen() {
             return;
         }
 
+        // A withdrawal cannot take out more than is saved in the place it comes from
+        if (isWithdrawal) {
+            // When editing, leave this withdrawal out so it is not counted against itself
+            const otherTransactions = transactions.filter((t) => {
+                return t.id !== params.id;
+            });
+
+            let available = getSavedWithoutGoal(otherTransactions, goals);
+            if (selectedGoalId !== null) {
+                available = getSavedForGoal(otherTransactions, selectedGoalId);
+            }
+
+            // The small extra allows for rounding when converting currencies
+            if (toUsd(result.data.amount, currency) > available + 0.005) {
+                setError("You only have " + formatUsd(Math.max(available, 0)) + " saved there.");
+                return;
+            }
+        }
+
         const values = {
             title: result.data.title,
             amount: result.data.amount,
             type: type,
             currency: currency,
-            notes: result.data.notes
+            notes: result.data.notes,
+            // Only savings and withdrawals belong to a goal
+            goalId: (type === "savings" || isWithdrawal) && selectedGoalId !== null ? selectedGoalId : undefined,
+            walletId: selectedWalletId !== null ? selectedWalletId : undefined
         };
 
         if (isEditing) {
@@ -68,15 +174,35 @@ export default function TransactionFormScreen() {
 
     return (
         <AppScreen>
-            <Stack.Screen options={{ title: isEditing ? "Edit Transaction" : "Add Transaction" }} />
+            <Stack.Screen options={{ title: screenTitle }} />
 
-            <Text style={styles.subtitle}>
-                {isEditing
-                    ? "Change the details, then save."
-                    : "Record money coming in, going out or set aside."}
-            </Text>
+            <Text style={styles.subtitle}>{subtitle}</Text>
 
-            <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
+            {isWithdrawal === false && (
+                <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
+            )}
+
+            {/* Which cash, card or account the money moved in or out of */}
+            {wallets.length > 0 && (
+                <ChipPicker
+                    label={walletLabel}
+                    noneLabel="No wallet"
+                    options={wallets}
+                    selectedId={selectedWalletId}
+                    onChange={pickWallet}
+                />
+            )}
+
+            {/* Savings can be put towards a goal, and withdrawals taken out of one */}
+            {(type === "savings" || isWithdrawal) && goals.length > 0 && (
+                <ChipPicker
+                    label={isWithdrawal ? "Withdraw from" : "Count towards a goal"}
+                    noneLabel="No goal"
+                    options={goals}
+                    selectedId={selectedGoalId}
+                    onChange={setSelectedGoalId}
+                />
+            )}
 
             <View style={styles.formCard}>
                 <Text style={styles.label}>Title</Text>
@@ -97,6 +223,9 @@ export default function TransactionFormScreen() {
                     style={styles.amountInput}
                 />
 
+                <Text style={styles.label}>Currency</Text>
+                <OptionPicker options={currencies} selected={currency} onChange={setCurrency} />
+
                 <Text style={styles.label}>Notes (optional)</Text>
                 <AppTextInput
                     icon="document-text-outline"
@@ -115,7 +244,7 @@ export default function TransactionFormScreen() {
             }
 
             <AppButton
-                text={isEditing ? "Save Changes" : "Save Transaction"}
+                text={saveText}
                 onPress={handleSave}
                 style={styles.saveButton}
             />

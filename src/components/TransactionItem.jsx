@@ -21,6 +21,11 @@ export default function TransactionItem({ transaction, onOpen }) {
         color = "#123C2C";
         tint = "#E3F4EA";
     }
+    if (transaction.type === "withdrawal") {
+        iconName = "share-outline";
+        color = "#123C2C";
+        tint = "#E3F4EA";
+    }
 
     return (
 

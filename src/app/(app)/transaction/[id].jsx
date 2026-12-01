@@ -6,10 +6,12 @@ import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
 import { colors } from "../../../constants/theme";
 import { useTransactions } from "../../../context/TransactionsContext";
+import { useWallets } from "../../../context/WalletsContext";
 
 export default function TransactionDetailsScreen() {
     const params = useLocalSearchParams();
     const { transactions, deleteTransaction } = useTransactions();
+    const { wallets } = useWallets();
 
     // Read the transaction from shared state so edits show up here straight away
     const transaction = transactions.find((t) => t.id === params.id);
@@ -81,6 +83,13 @@ export default function TransactionDetailsScreen() {
         iconName = "wallet";
         color = colors.forest;
     }
+    if (transaction.type === "withdrawal") {
+        iconName = "share-outline";
+        color = colors.forest;
+    }
+
+    // The wallet this transaction belongs to, if it has one that still exists
+    const wallet = wallets.find((w) => w.id === transaction.walletId);
 
     const hasNotes = transaction.notes !== undefined && transaction.notes.length > 0;
 
@@ -107,6 +116,13 @@ export default function TransactionDetailsScreen() {
                     <Text style={styles.rowLabel}>Type</Text>
                     <Text style={[styles.rowValue, styles.capitalize]}>{transaction.type}</Text>
                 </View>
+                {wallet !== undefined && (
+                    <View style={styles.row}>
+                        <Ionicons name="wallet-outline" size={20} color={colors.muted} />
+                        <Text style={styles.rowLabel}>Wallet</Text>
+                        <Text style={styles.rowValue}>{wallet.title}</Text>
+                    </View>
+                )}
                 <View style={[styles.row, hasNotes === false && styles.rowLast]}>
                     <Ionicons name="cash-outline" size={20} color={colors.muted} />
                     <Text style={styles.rowLabel}>Currency</Text>

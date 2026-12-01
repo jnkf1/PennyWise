@@ -57,6 +57,10 @@ export function TransactionsProvider(props) {
       amount: transaction.amount,
       currency: transaction.currency,
       notes: transaction.notes,
+      // Only set for savings that were added to a goal
+      goalId: transaction.goalId,
+      // The wallet (cash, card...) the money moved in or out of, if one was picked
+      walletId: transaction.walletId,
       date: new Date().toISOString().slice(0, 10),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -77,6 +81,8 @@ export function TransactionsProvider(props) {
         amount: changes.amount,
         currency: changes.currency,
         notes: changes.notes,
+        goalId: changes.goalId,
+        walletId: changes.walletId,
         updatedAt: new Date().toISOString(),
       };
     });

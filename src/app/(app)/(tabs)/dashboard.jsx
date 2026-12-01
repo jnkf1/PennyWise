@@ -8,6 +8,7 @@ import AppButton from "../../../components/AppButton";
 import TransactionItem from "../../../components/TransactionItem";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useAuth } from "../../../context/AuthContext";
+import { formatUsd, toUsd } from "../../../constants/currencies";
 import { router } from "expo-router";
 
 // Functional component
@@ -38,19 +39,25 @@ export default function Dashboard() {
   let totalSaved = 0;
 
   for (const transaction of transactions) {
+    // Transactions can be in different currencies, so convert each one to USD first
+    const amountInUsd = toUsd(transaction.amount, transaction.currency);
+
     if (transaction.type === "income") {
-      totalIncome += transaction.amount;
+      totalIncome += amountInUsd;
     } else if (transaction.type === "expense") {
-      totalExpenses += transaction.amount;
+      totalExpenses += amountInUsd;
     } else if (transaction.type === "savings") {
-      totalSaved += transaction.amount;
+      totalSaved += amountInUsd;
+    } else if (transaction.type === "withdrawal") {
+      // Money taken back out of savings is available to spend again
+      totalSaved -= amountInUsd;
     }
 
     if(transaction.date.startsWith(thisMonth)==true) {
       if (transaction.type === "income") {
-        monthIncome += transaction.amount;
+        monthIncome += amountInUsd;
       } else if (transaction.type === "expense") {
-        monthExpenses += transaction.amount;
+        monthExpenses += amountInUsd;
       }
     }
   }
@@ -72,14 +79,14 @@ export default function Dashboard() {
       <View style={styles.WalletCard}>
         <View style={styles.balanceColumn}>
           <Text style={styles.cardLabel}>Total Balance (USD)</Text>
-          <Text style={styles.balanceNumber}>${balance}</Text>
+          <Text style={styles.balanceNumber}>{formatUsd(balance)}</Text>
         </View>
         <View style={styles.savedColumn}>
           <View style={styles.savedLabelRow}>
             <Ionicons name="wallet" size={14} color="#BCE8CE" />
             <Text style={styles.savedLabel}>Saved</Text>
           </View>
-          <Text style={styles.savedNumber}>${totalSaved}</Text>
+          <Text style={styles.savedNumber}>{formatUsd(totalSaved)}</Text>
         </View>
       </View>
 
@@ -100,12 +107,12 @@ export default function Dashboard() {
         <View style={styles.summaryRow}>
           <Ionicons name="arrow-down-circle" size={22} color="#176B4D" />
           <Text style={styles.summaryLabel}>Income</Text>
-          <Text style={[styles.summaryAmount, styles.income]}>${monthIncome}</Text>
+          <Text style={[styles.summaryAmount, styles.income]}>{formatUsd(monthIncome)}</Text>
         </View>
         <View style={[styles.summaryRow, styles.summaryRowLast]}>
           <Ionicons name="arrow-up-circle" size={22} color="#B83E46" />
           <Text style={styles.summaryLabel}>Expenses</Text>
-          <Text style={[styles.summaryAmount, styles.expense]}>-${monthExpenses}</Text>
+          <Text style={[styles.summaryAmount, styles.expense]}>{formatUsd(-monthExpenses)}</Text>
         </View>
       </View>
 

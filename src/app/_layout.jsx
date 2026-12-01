@@ -3,11 +3,15 @@ import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 import { TransactionsProvider } from "../context/TransactionsContext";
 import { AuthProvider } from "../context/AuthContext";
+import { GoalsProvider } from "../context/GoalsContext";
+import { WalletsProvider } from "../context/WalletsContext";
 
 export default function RootLayout() {
   return (
     <AuthProvider>
       <TransactionsProvider>
+      <GoalsProvider>
+      <WalletsProvider>
         <Stack
           screenOptions={{
             headerStyle: {
@@ -58,12 +62,26 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
+            name="(app)/wallet-form"
+            options={{
+              title: "New Wallet",
+            }}
+          />
+          <Stack.Screen
+            name="(app)/goal-form"
+            options={{
+              title: "New Goal",
+            }}
+          />
+          <Stack.Screen
             name="(app)/transaction-form"
             options={{
               title: "Add Transaction",
             }}
           />
         </Stack>
+      </WalletsProvider>
+      </GoalsProvider>
       </TransactionsProvider>
     </AuthProvider>
   );

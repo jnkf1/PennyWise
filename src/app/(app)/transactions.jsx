@@ -79,7 +79,9 @@ export default function AllTransactionsScreen() {
 
     // A transaction is shown only when it matches BOTH the type and the period
     const filteredTransactions = transactions.filter((t) => {
-        const matchesType = filter === "all" || t.type === filter;
+        // Withdrawals are listed with the savings they came out of
+        const typeToMatch = t.type === "withdrawal" ? "savings" : t.type;
+        const matchesType = filter === "all" || typeToMatch === filter;
         return matchesType && matchesPeriod(t);
     });
 

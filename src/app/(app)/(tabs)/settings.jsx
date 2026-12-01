@@ -6,10 +6,14 @@ import SettingsRow from "../../../components/SettingsRow";
 import { colors } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useTransactions } from "../../../context/TransactionsContext";
+import { useGoals } from "../../../context/GoalsContext";
+import { useWallets } from "../../../context/WalletsContext";
 
 export default function Settings() {
   const { user, logout } = useAuth();
   const { transactions, setTransactions } = useTransactions();
+  const { setGoals } = useGoals();
+  const { setWallets } = useWallets();
 
   // user is null for a moment while logging out
   let name = "";
@@ -58,6 +62,8 @@ export default function Settings() {
   async function handleDeleteAccount() {
     // Erase the user's data, then leave the app the same way as logging out
     setTransactions([]);
+    setGoals([]);
+    setWallets([]);
     await handleLogout();
   }
 
