@@ -33,13 +33,13 @@ The app uses a mock account. No real authentication server is involved.
 
 ## Features
 
-**Navigation (Expo Router)**
+### Navigation (Expo Router)
 
 - Welcome screen, login screen and a main area with five bottom tabs: Home, Wallets, Add, Savings and Settings.
 - Stack screens for All Transactions, Transaction Details, and the transaction, goal and wallet forms.
 - Log out returns to the welcome screen and clears the navigation history.
 
-**Transactions**
+### Transactions
 
 - View recent transactions on the dashboard (the latest five) and every transaction on the All Transactions screen.
 - Add, edit and delete transactions. Deleting asks for confirmation first.
@@ -49,30 +49,30 @@ The app uses a mock account. No real authentication server is involved.
 - The wallet filter has "All wallets" and one option per wallet. A newly added wallet appears in the filter automatically.
 - A details screen shows everything about one transaction, with Edit and Delete buttons.
 
-**Wallets**
+### Wallets
 
 - Create wallets for cash, cards and bank accounts, each with its own currency.
 - Each wallet shows its own balance and number of transactions; the tab also shows how much is held in cash, on cards and in bank accounts, in US dollars.
 - Add a transaction straight from a wallet, with that wallet and its currency already selected.
 - Edit and delete wallets. Deleting a wallet keeps its transactions: they move to "No wallet", which also appears as a filter option while any exist.
 
-**Savings goals**
+### Savings goals
 
 - Create goals with a target amount and see progress towards each one.
 - Add money to a goal, or save without a goal. The tab shows the total saved, split into "towards goals" and "no goal".
 - Withdraw savings back into a wallet. The app does not allow withdrawing more than is saved.
 
-**Currencies**
+### Currencies
 
 - Amounts can be entered in USD, EUR or LBP. Totals on the dashboard, Savings tab and Wallets tab are converted to US dollars.
 - A transaction in a wallet is saved in that wallet's currency. Picking a wallet switches the form to its currency, and an amount typed in another currency is converted when saving (for example, 100 USD into a euro wallet is saved as 91 EUR).
 
-**Settings**
+### Settings
 
 - Shows the logged-in profile and the number of saved transactions.
 - Delete all transactions, log out, or delete the account data. Each asks for confirmation.
 
-**Validation, storage and feedback**
+### Validation, storage and feedback
 
 - Forms are validated with Zod: login, transaction, goal and wallet forms show a message for the first invalid field.
 - Transactions, goals, wallets and the login session are saved on the device with AsyncStorage and reloaded when the app opens. An empty list is saved and restored as empty.
@@ -98,14 +98,14 @@ src/
 
 ## Known limitations
 
-- **Exchange rates are fixed sample values**, not live rates. They are stored in `src/constants/currencies.js`.
-- **Conversion into a wallet's currency happens once, when saving.** The original amount and currency typed are not kept.
-- **Login is a mock.** There is one hard-coded account, and no sign-up or password change. "Delete Account" clears the saved data and logs out, but the mock account can still log in again.
-- **Wallets have no starting balance.** A wallet's balance comes only from its transactions.
-- **No transfers between wallets.** Money can only move between a wallet and savings.
-- **The date of a transaction cannot be changed.** It is set to the day the transaction is added.
-- **The dashboard balance can differ from the wallet totals** after a wallet is deleted, because the dashboard still counts its transactions and no wallet does.
-- **Data is stored on the device only.** There is no backup or sync, and uninstalling the app removes it.
+- Exchange rates are fixed sample values, not live rates. They are stored in `src/constants/currencies.js`.
+- Conversion into a wallet's currency happens once, when saving. The original amount and currency typed are not kept.
+- Login is a mock. There is one hard-coded account, and no sign-up or password change. "Delete Account" clears the saved data and logs out, but the mock account can still log in again.
+- Wallets have no starting balance. A wallet's balance comes only from its transactions.
+- No transfers between wallets. Money can only move between a wallet and savings.
+- The date of a transaction cannot be changed. It is set to the day the transaction is added.
+- The dashboard balance can differ from the wallet totals after a wallet is deleted, because the dashboard still counts its transactions and no wallet does.
+- Data is stored on the device only. There is no backup or sync, and uninstalling the app removes it.
 - Tested on Android only. It has not been tested on iOS or the web.
 
 ## Tested platform
@@ -117,7 +117,7 @@ src/
 
 AI assistance (Claude Code, by Anthropic) was used in this project for styling.
 
-- **Styling:** the styling of the app (colours, spacing, layout of cards, buttons, the tab bar and form screens) was done with the help of AI.
-- **Review and debugging:** AI was used to review code I wrote, such as the AsyncStorage loading and saving in the transactions context and the tab layout, and to explain and help fix errors.
+- Styling: the styling of the app (colours, spacing, layout of cards, buttons, the tab bar and form screens) was done with the help of AI.
+- Review and debugging: AI was used to review code I wrote, such as the AsyncStorage loading and saving in the transactions context and the tab layout, and to explain and help fix errors.
 
 I reviewed and tested the AI-assisted parts in the app.
