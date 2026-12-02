@@ -1,7 +1,19 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useWallets } from "../context/WalletsContext";
+
 export default function TransactionItem({ transaction, onOpen }) {
+    // The wallet this transaction belongs to, if it has one that still exists
+    const { wallets } = useWallets();
+    const wallet = wallets.find((w) => w.id === transaction.walletId);
+
+    // The line under the title: the date, then the wallet's name
+    let subtitle = transaction.date;
+    if (wallet !== undefined) {
+        subtitle = transaction.date + " · " + wallet.title;
+    }
+
     let sign = "+";
     if (transaction.type === "expense") {
         sign = "-";
@@ -35,7 +47,7 @@ export default function TransactionItem({ transaction, onOpen }) {
                 </View>
                 <View style={styles.details}>
                     <Text style={[styles.transactionTitle]}>{transaction.title}</Text>
-                    <Text style={styles.transactionDate}>{transaction.date}</Text>
+                    <Text style={styles.transactionDate} numberOfLines={1}>{subtitle}</Text>
                 </View>
                 <Text style={[styles.amount, { color: color }]}>{sign}{transaction.amount} {transaction.currency}</Text>
             </Pressable>

@@ -50,15 +50,21 @@ export default function Wallets() {
     router.push({ pathname: "/transaction-form", params: { walletId: wallet.id } });
   }
 
+  // Deleting a wallet keeps its transactions: they are then listed under "No wallet"
   function confirmDelete(wallet) {
-    Alert.alert(
-      "Delete wallet?",
-      `"${wallet.title}" will be removed. Its transactions stay in your list without a wallet.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: () => deleteWallet(wallet.id) },
-      ]
-    );
+    const count = getTransactions(wallet).length;
+
+    let message = `"${wallet.title}" will be deleted.`;
+    if (count === 1) {
+      message += ' Its 1 transaction is kept and moves to "No wallet".';
+    }
+    if (count > 1) {
+      message += ` Its ${count} transactions are kept and move to "No wallet".`;
+    }
+    Alert.alert(`Delete ${wallet.title}?`, message, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => deleteWallet(wallet.id) },
+    ]);
   }
 
   if (isLoading) {
@@ -82,13 +88,24 @@ export default function Wallets() {
     );
   }
 
-  // The value of every wallet together, in US dollars
-  let totalInUsd = 0;
+  // How much is held in each kind of wallet, in US dollars.
+  // The Home tab already shows the overall balance, so this shows the split instead.
+  let cashTotal = 0;
+  let cardTotal = 0;
+  let bankTotal = 0;
   for (const wallet of wallets) {
-    totalInUsd += toUsd(getBalance(wallet), wallet.currency);
+    const balanceInUsd = toUsd(getBalance(wallet), wallet.currency);
+    if (wallet.type === "cash") {
+      cashTotal += balanceInUsd;
+    } else if (wallet.type === "card") {
+      cardTotal += balanceInUsd;
+    } else {
+      bankTotal += balanceInUsd;
+    }
   }
 
-  // Transactions that are not in any existing wallet
+  // Income and expenses that are not in any existing wallet.
+  // Savings kept from a deleted wallet are allowed to have none.
   const walletIds = wallets.map((w) => {
     return w.id;
   });
@@ -102,8 +119,30 @@ export default function Wallets() {
       <Text style={styles.subtitle}>Track your cash, cards and accounts separately.</Text>
 
       <View style={styles.totalCard}>
-        <Text style={styles.totalLabel}>All wallets (USD)</Text>
-        <Text style={styles.totalNumber}>{formatUsd(totalInUsd)}</Text>
+        <Text style={styles.totalLabel}>By wallet type (USD)</Text>
+        <View style={styles.split}>
+          <View style={styles.splitPart}>
+            <Ionicons name="cash-outline" size={20} color={colors.mint} />
+            <Text style={styles.splitLabel}>Cash</Text>
+            <Text style={styles.splitNumber} numberOfLines={1} adjustsFontSizeToFit={true}>
+              {formatUsd(cashTotal)}
+            </Text>
+          </View>
+          <View style={styles.splitPart}>
+            <Ionicons name="card-outline" size={20} color={colors.mint} />
+            <Text style={styles.splitLabel}>Cards</Text>
+            <Text style={styles.splitNumber} numberOfLines={1} adjustsFontSizeToFit={true}>
+              {formatUsd(cardTotal)}
+            </Text>
+          </View>
+          <View style={styles.splitPart}>
+            <Ionicons name="business-outline" size={20} color={colors.mint} />
+            <Text style={styles.splitLabel}>Bank</Text>
+            <Text style={styles.splitNumber} numberOfLines={1} adjustsFontSizeToFit={true}>
+              {formatUsd(bankTotal)}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {wallets.map((wallet) => {
@@ -122,7 +161,8 @@ export default function Wallets() {
 
       {unassignedCount > 0 && (
         <Text style={styles.note}>
-          {unassignedCount} of your transactions are not in a wallet. Edit a transaction to pick one.
+          {unassignedCount} transactions are not in a wallet. Find them in All Transactions under
+          &quot;No wallet&quot;, and edit one to move it into a wallet.
         </Text>
       )}
 
@@ -154,11 +194,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-  totalNumber: {
-    color: colors.white,
-    fontSize: 32,
-    fontWeight: "800",
+  split: {
+    flexDirection: "row",
+    marginTop: 12,
+  },
+  splitPart: {
+    flex: 1,
+    paddingRight: 8,
+  },
+  splitLabel: {
+    color: colors.mint,
+    fontSize: 13,
+    fontWeight: "600",
     marginTop: 4,
+  },
+  splitNumber: {
+    color: colors.white,
+    fontSize: 18,
+    fontWeight: "800",
+    marginTop: 2,
   },
   note: {
     fontSize: 13,

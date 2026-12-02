@@ -23,14 +23,17 @@ export default function ChipPicker({ label, noneLabel, options, selectedId, onCh
         <View style={styles.card}>
             <Text style={styles.label}>{label}</Text>
             <View style={styles.chips}>
-                <Pressable
-                    onPress={() => onChange(null)}
-                    style={getChipStyle(selectedId === null)}
-                    accessibilityRole="button"
-                    accessibilityLabel={noneLabel}
-                >
-                    <Text style={getTextStyle(selectedId === null)}>{noneLabel}</Text>
-                </Pressable>
+                {/* Leave noneLabel out when one of the options must be picked */}
+                {noneLabel !== undefined && (
+                    <Pressable
+                        onPress={() => onChange(null)}
+                        style={getChipStyle(selectedId === null)}
+                        accessibilityRole="button"
+                        accessibilityLabel={noneLabel}
+                    >
+                        <Text style={getTextStyle(selectedId === null)}>{noneLabel}</Text>
+                    </Pressable>
+                )}
                 {options.map((option) => {
                     const isSelected = selectedId === option.id;
                     return (

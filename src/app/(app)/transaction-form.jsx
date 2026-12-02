@@ -8,7 +8,7 @@ import AppScreen from "../../components/AppScreen";
 import AppTextInput from "../../components/AppTextInput";
 import { useTransactions } from "../../context/TransactionsContext";
 import OptionPicker from "../../components/OptionPicker";
-import { currencies, formatUsd, toUsd } from "../../constants/currencies";
+import { convert, currencies, currencyInfo, formatUsd, toUsd } from "../../constants/currencies";
 import { getSavedForGoal, getSavedWithoutGoal } from "../../lib/savings";
 import { useGoals } from "../../context/GoalsContext";
 import { useWallets } from "../../context/WalletsContext";
@@ -109,6 +109,13 @@ export default function TransactionFormScreen() {
         saveText = "Save Changes";
     }
 
+    // The wallet picked in the form, or undefined when there is none
+    const selectedWallet = wallets.find((w) => w.id === selectedWalletId);
+
+    // A wallet must be picked, with one exception: a transaction whose
+    // wallet was deleted can be edited and stay without one.
+    const walletOptional = isEditing && startWallet === undefined;
+
     // Picking a wallet also switches the currency to that wallet's currency
     function pickWallet(walletId) {
         setSelectedWalletId(walletId);
@@ -134,6 +141,16 @@ export default function TransactionFormScreen() {
             return;
         }
 
+        // Every transaction must belong to a wallet
+        if (wallets.length === 0 && walletOptional === false) {
+            setError("Add a wallet first.");
+            return;
+        }
+        if (selectedWallet === undefined && walletOptional === false) {
+            setError("Choose a wallet.");
+            return;
+        }
+
         // A withdrawal cannot take out more than is saved in the place it comes from
         if (isWithdrawal) {
             // When editing, leave this withdrawal out so it is not counted against itself
@@ -153,15 +170,27 @@ export default function TransactionFormScreen() {
             }
         }
 
+        // A transaction in a wallet is saved in that wallet's currency.
+        // An amount typed in another currency is converted first.
+        let savedAmount = result.data.amount;
+        let savedCurrency = currency;
+        if (selectedWallet !== undefined && selectedWallet.currency !== currency) {
+            const converted = convert(result.data.amount, currency, selectedWallet.currency);
+            // Round to the number of decimals the wallet's currency uses
+            const factor = Math.pow(10, currencyInfo[selectedWallet.currency].decimals);
+            savedAmount = Math.round(converted * factor) / factor;
+            savedCurrency = selectedWallet.currency;
+        }
+
         const values = {
             title: result.data.title,
-            amount: result.data.amount,
+            amount: savedAmount,
             type: type,
-            currency: currency,
+            currency: savedCurrency,
             notes: result.data.notes,
             // Only savings and withdrawals belong to a goal
             goalId: (type === "savings" || isWithdrawal) && selectedGoalId !== null ? selectedGoalId : undefined,
-            walletId: selectedWalletId !== null ? selectedWalletId : undefined
+            walletId: selectedWallet !== undefined ? selectedWallet.id : undefined
         };
 
         if (isEditing) {
@@ -183,14 +212,24 @@ export default function TransactionFormScreen() {
             )}
 
             {/* Which cash, card or account the money moved in or out of */}
+            {/* Every transaction must be in a wallet, so there is no "none" chip */}
             {wallets.length > 0 && (
                 <ChipPicker
                     label={walletLabel}
-                    noneLabel="No wallet"
                     options={wallets}
                     selectedId={selectedWalletId}
                     onChange={pickWallet}
                 />
+            )}
+
+            {/* Without any wallet there is nothing to pick: send the user to make one */}
+            {wallets.length === 0 && walletOptional === false && (
+                <View style={styles.noWalletBox}>
+                    <Text style={styles.noWalletText}>
+                        You need a wallet before you can save a transaction.
+                    </Text>
+                    <AppButton text="Add Wallet" onPress={() => router.push("/wallet-form")} />
+                </View>
             )}
 
             {/* Savings can be put towards a goal, and withdrawals taken out of one */}
@@ -225,6 +264,13 @@ export default function TransactionFormScreen() {
 
                 <Text style={styles.label}>Currency</Text>
                 <OptionPicker options={currencies} selected={currency} onChange={setCurrency} />
+
+                {/* Tell the user when the amount will be converted for the wallet */}
+                {selectedWallet !== undefined && selectedWallet.currency !== currency && (
+                    <Text style={styles.convertHint}>
+                        This will be converted to {selectedWallet.currency} for {selectedWallet.title}.
+                    </Text>
+                )}
 
                 <Text style={styles.label}>Notes (optional)</Text>
                 <AppTextInput
@@ -271,6 +317,22 @@ const styles = StyleSheet.create({
         fontWeight: "600",
         color: "#61736b",
         marginTop: 12
+    },
+    noWalletBox: {
+        backgroundColor: "white",
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 12
+    },
+    noWalletText: {
+        fontSize: 15,
+        color: "#61736b",
+        marginBottom: 12
+    },
+    convertHint: {
+        fontSize: 13,
+        color: "#61736b",
+        marginTop: 8
     },
     amountInput: {
         fontSize: 24,
