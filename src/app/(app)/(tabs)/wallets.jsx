@@ -14,7 +14,6 @@ export default function Wallets() {
   const { wallets, deleteWallet, isLoading } = useWallets();
   const { transactions } = useTransactions();
 
-  // The transactions that belong to one wallet
   function getTransactions(wallet) {
     return transactions.filter((t) => {
       return t.walletId === wallet.id;
@@ -45,7 +44,6 @@ export default function Wallets() {
     router.push({ pathname: "/wallet-form", params: { id: wallet.id } });
   }
 
-  // Opens the normal transaction form with this wallet already picked
   function openAddTransaction(wallet) {
     router.push({ pathname: "/transaction-form", params: { walletId: wallet.id } });
   }
@@ -104,8 +102,7 @@ export default function Wallets() {
     }
   }
 
-  // Income and expenses that are not in any existing wallet.
-  // Savings kept from a deleted wallet are allowed to have none.
+  // Transactions that are not in any existing wallet
   const walletIds = wallets.map((w) => {
     return w.id;
   });

@@ -44,7 +44,6 @@ export default function TransactionFormScreen() {
         startTitle = existing.title;
         startType = existing.type;
     } else if (params.mode === "withdraw") {
-        // Opened from the Withdraw button on the Savings tab
         startTitle = "Withdrawal";
         startType = "withdrawal";
     } else if (startGoal !== undefined) {
@@ -109,7 +108,6 @@ export default function TransactionFormScreen() {
         saveText = "Save Changes";
     }
 
-    // The wallet picked in the form, or undefined when there is none
     const selectedWallet = wallets.find((w) => w.id === selectedWalletId);
 
     // A wallet must be picked, with one exception: a transaction whose
@@ -141,7 +139,6 @@ export default function TransactionFormScreen() {
             return;
         }
 
-        // Every transaction must belong to a wallet
         if (wallets.length === 0 && walletOptional === false) {
             setError("Add a wallet first.");
             return;
@@ -211,7 +208,6 @@ export default function TransactionFormScreen() {
                 <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
             )}
 
-            {/* Which cash, card or account the money moved in or out of */}
             {/* Every transaction must be in a wallet, so there is no "none" chip */}
             {wallets.length > 0 && (
                 <ChipPicker
@@ -265,7 +261,6 @@ export default function TransactionFormScreen() {
                 <Text style={styles.label}>Currency</Text>
                 <OptionPicker options={currencies} selected={currency} onChange={setCurrency} />
 
-                {/* Tell the user when the amount will be converted for the wallet */}
                 {selectedWallet !== undefined && selectedWallet.currency !== currency && (
                     <Text style={styles.convertHint}>
                         This will be converted to {selectedWallet.currency} for {selectedWallet.title}.

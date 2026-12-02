@@ -3,7 +3,6 @@
 import { StyleSheet } from "react-native";
 import { colors } from "./theme";
 
-// Icon and label colours for the selected / unselected tabs.
 export const tabBarColors = {
   active: colors.forest,
   inactive: colors.muted,
@@ -42,7 +41,6 @@ export const tabBarStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // The round emerald "+" button.
   centerButton: {
     width: 52,
     height: 52,
@@ -65,7 +63,6 @@ export const tabBarStyles = StyleSheet.create({
 // (gesture bar or back/home buttons) on top of this, so nothing is covered.
 export const tabBarContentHeight = 66;
 
-// Size and colour of the "+" icon inside the centre button.
 export const centerIcon = {
   size: 30,
   color: colors.white,

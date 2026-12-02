@@ -1,4 +1,3 @@
-// The currencies a transaction can be saved in.
 export const currencies = ["USD", "EUR", "LBP"];
 
 // How many units of each currency equal 1 US dollar.
@@ -9,7 +8,6 @@ export const ratesPerUsd = {
   LBP: 89500,
 };
 
-// Convert an amount in any supported currency to US dollars.
 export function toUsd(amount, currency) {
   const rate = ratesPerUsd[currency];
   // An unknown currency is counted as dollars instead of breaking the totals

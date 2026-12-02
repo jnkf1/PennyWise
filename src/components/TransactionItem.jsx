@@ -8,7 +8,6 @@ export default function TransactionItem({ transaction, onOpen }) {
     const { wallets } = useWallets();
     const wallet = wallets.find((w) => w.id === transaction.walletId);
 
-    // The line under the title: the date, then the wallet's name
     let subtitle = transaction.date;
     if (wallet !== undefined) {
         subtitle = transaction.date + " · " + wallet.title;

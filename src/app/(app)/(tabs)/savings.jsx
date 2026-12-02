@@ -60,7 +60,6 @@ export default function Savings() {
   // Everything saved, whether or not it belongs to a goal
   const totalSaved = getTotalSaved(transactions);
 
-  // The part of it that counts towards the goals
   let savedForGoals = 0;
   for (const goal of goals) {
     savedForGoals += getSaved(goal);

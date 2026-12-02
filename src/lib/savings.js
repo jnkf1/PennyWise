@@ -13,7 +13,6 @@ export function getSavedChange(transaction) {
   return 0;
 }
 
-// Everything currently saved, with or without a goal.
 export function getTotalSaved(transactions) {
   let total = 0;
   for (const transaction of transactions) {
@@ -22,7 +21,6 @@ export function getTotalSaved(transactions) {
   return total;
 }
 
-// What is currently saved towards one goal.
 export function getSavedForGoal(transactions, goalId) {
   let total = 0;
   for (const transaction of transactions) {

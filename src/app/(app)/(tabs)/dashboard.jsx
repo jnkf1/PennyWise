@@ -1,4 +1,3 @@
-// Imports
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
@@ -11,10 +10,8 @@ import { useAuth } from "../../../context/AuthContext";
 import { formatUsd, toUsd } from "../../../constants/currencies";
 import { router } from "expo-router";
 
-// Functional component
 export default function Dashboard() {
   const { user } = useAuth();
-  //Store transactions in state
   const {transactions, addTransaction} = useTransactions();
 
   function openTransactionDetails(transaction) {
@@ -64,7 +61,6 @@ export default function Dashboard() {
 
   let balance = totalIncome - totalExpenses - totalSaved;
 
-  // Render the transaction lists with JSX.
   return (
     <AppScreen>
       <View style={styles.headerRow}>

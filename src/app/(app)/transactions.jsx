@@ -37,7 +37,6 @@ export default function AllTransactionsScreen() {
     // Time range: "all", "today", "week", "month" or "year"
     const [period, setPeriod] = useState("all");
 
-    // Opens the details screen, where the transaction can be edited or deleted
     function openTransactionDetails(transaction) {
         router.push({
             pathname: "/transaction/[id]",
@@ -53,7 +52,6 @@ export default function AllTransactionsScreen() {
         );
     }
 
-    // Nothing saved at all
     if (transactions.length === 0) {
         return (
             <AppScreen centered={true}>
@@ -145,7 +143,6 @@ export default function AllTransactionsScreen() {
                 {filteredTransactions.length} of {transactions.length} shown
             </Text>
 
-            {/* The filters matched nothing */}
             {filteredTransactions.length === 0 && (
                 <View style={styles.noResults}>
                     <Ionicons name="funnel-outline" size={32} color={colors.muted} />

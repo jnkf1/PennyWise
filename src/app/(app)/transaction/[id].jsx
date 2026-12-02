@@ -50,7 +50,6 @@ export default function TransactionDetailsScreen() {
         });
     }
 
-    // Ask before deleting, because a delete cannot be undone
     function confirmDelete() {
         Alert.alert(
             "Delete transaction?",
