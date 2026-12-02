@@ -70,7 +70,7 @@ The app uses a mock account. No real authentication server is involved.
 ### Settings
 
 - Shows the logged-in profile and the number of saved transactions.
-- Delete all transactions, log out, or delete the account data. Each asks for confirmation.
+- Load the sample data, delete all transactions, log out, or delete the account data. Each asks for confirmation.
 
 ### Validation, storage and feedback
 
@@ -102,6 +102,7 @@ src/
 - Conversion into a wallet's currency happens once, when saving. The original amount and currency typed are not kept.
 - Login is a mock. There is one hard-coded account, and no sign-up or password change. "Delete Account" clears the saved data and logs out, but the mock account can still log in again.
 - Wallets have no starting balance. A wallet's balance comes only from its transactions.
+- A wallet holds one currency only. A wallet with several currencies (for example one account holding both USD and LBP) is not supported yet; for now, create a separate wallet for each currency. This is a planned improvement.
 - No transfers between wallets. Money can only move between a wallet and savings.
 - The date of a transaction cannot be changed. It is set to the day the transaction is added.
 - The dashboard balance can differ from the wallet totals after a wallet is deleted, because the dashboard still counts its transactions and no wallet does.
