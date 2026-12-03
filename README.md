@@ -70,7 +70,7 @@ The app uses a mock account. No real authentication server is involved.
 ### Settings
 
 - Shows the logged-in profile and the number of saved transactions.
-- Load the sample data, delete all transactions, log out, or delete the account data. Each asks for confirmation.
+- Delete all transactions, log out, or delete the account data. Each asks for confirmation.
 
 ### Validation, storage and feedback
 

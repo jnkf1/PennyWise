@@ -8,9 +8,6 @@ import { useAuth } from "../../../context/AuthContext";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useGoals } from "../../../context/GoalsContext";
 import { useWallets } from "../../../context/WalletsContext";
-import { mockGoals } from "../../../data/mock-goals";
-import { mockTransactions } from "../../../data/mock-transactions";
-import { mockWallets } from "../../../data/mock-wallets";
 
 export default function Settings() {
   const { user, logout } = useAuth();
@@ -81,25 +78,6 @@ export default function Settings() {
     );
   }
 
-  // The sample transactions refer to the sample wallets and goals by id,
-  // so all three are replaced together
-  function confirmLoadSamples() {
-    Alert.alert(
-      "Load sample data?",
-      "Your saved transactions, wallets and goals will be replaced with the samples. This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Load Samples", style: "destructive", onPress: handleLoadSamples },
-      ]
-    );
-  }
-
-  function handleLoadSamples() {
-    setTransactions(mockTransactions);
-    setWallets(mockWallets);
-    setGoals(mockGoals);
-  }
-
   return (
     <AppScreen>
       <View style={styles.profileCard}>
@@ -123,11 +101,6 @@ export default function Settings() {
           icon="list-outline"
           label="View all transactions"
           onPress={() => router.push("/transactions")}
-        />
-        <SettingsRow
-          icon="download-outline"
-          label="Load sample data"
-          onPress={confirmLoadSamples}
         />
         <SettingsRow
           icon="trash-outline"
