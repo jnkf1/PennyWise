@@ -1,16 +1,13 @@
-// Styling for the bottom tab bar, matching the PennyWise mockup.
-// Only visual values live here; the tab navigator itself is in (tabs)/_layout.jsx.
 import { StyleSheet } from "react-native";
 import { colors } from "./theme";
 
 export const tabBarColors = {
   active: colors.forest,
   inactive: colors.muted,
-  activePill: colors.mint, // rounded highlight behind the selected tab
+  activePill: colors.mint,
 };
 
 export const tabBarStyles = StyleSheet.create({
-  // The bar itself: white, rounded top corners, soft shadow.
   bar: {
     backgroundColor: colors.white,
     borderTopWidth: 0,
@@ -24,7 +21,6 @@ export const tabBarStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: -3 },
     elevation: 12,
   },
-  // Each tab slot: the selected one gets the mint pill background.
   item: {
     borderRadius: 14,
     marginHorizontal: 3,
@@ -35,7 +31,6 @@ export const tabBarStyles = StyleSheet.create({
     fontWeight: "600",
     marginTop: 2,
   },
-  // Slot that holds the round "+" button in the middle of the bar.
   centerSlot: {
     flex: 1,
     alignItems: "center",
@@ -59,8 +54,6 @@ export const tabBarStyles = StyleSheet.create({
   },
 });
 
-// Height of the bar's own content. The layout adds the phone's bottom inset
-// (gesture bar or back/home buttons) on top of this, so nothing is covered.
 export const tabBarContentHeight = 66;
 
 export const centerIcon = {

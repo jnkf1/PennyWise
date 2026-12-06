@@ -15,7 +15,6 @@ export default function Settings() {
   const { setGoals } = useGoals();
   const { setWallets } = useWallets();
 
-  // user is null for a moment while logging out
   let name = "";
   let email = "";
   let initial = "";
@@ -34,11 +33,8 @@ export default function Settings() {
 
   async function handleLogout() {
     try {
-      // Log out first: the welcome screen sends logged-in users back to the dashboard
       await logout();
 
-      // Close every screen above the first one, then show the welcome screen,
-      // so the back button cannot return to the app after logging out
       if (router.canDismiss()) {
         router.dismissAll();
       }
@@ -60,7 +56,6 @@ export default function Settings() {
   }
 
   async function handleDeleteAccount() {
-    // Erase the user's data, then leave the app the same way as logging out
     setTransactions([]);
     setGoals([]);
     setWallets([]);

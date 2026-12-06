@@ -36,7 +36,6 @@ export default function Dashboard() {
   let totalSaved = 0;
 
   for (const transaction of transactions) {
-    // Transactions can be in different currencies, so convert each one to USD first
     const amountInUsd = toUsd(transaction.amount, transaction.currency);
 
     if (transaction.type === "income") {
@@ -46,7 +45,6 @@ export default function Dashboard() {
     } else if (transaction.type === "savings") {
       totalSaved += amountInUsd;
     } else if (transaction.type === "withdrawal") {
-      // Money taken back out of savings is available to spend again
       totalSaved -= amountInUsd;
     }
 
@@ -129,7 +127,6 @@ export default function Dashboard() {
           <Text style={styles.emptyText}>No transactions yet. Add your first one above.</Text>
         </View>
       )}
-      {/* Only the 5 newest here; "View All" shows the full list */}
       {transactions.slice(0, 5).map((transaction) => {
           return (
             <TransactionItem

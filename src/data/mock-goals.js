@@ -1,5 +1,3 @@
-// Sample savings goals shown the first time the app runs.
-// target is in US dollars.
 export const mockGoals = [
   {
     id: '1',

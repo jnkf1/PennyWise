@@ -1,9 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/theme";
 
-// A card with a row of chips where one can be selected.
-// options is a list of objects with an id and a title.
-// selectedId is the id of the chosen option, or null for the "none" chip.
 export default function ChipPicker({ label, noneLabel, options, selectedId, onChange }) {
     function getChipStyle(isSelected) {
         if (isSelected) {
@@ -23,7 +20,6 @@ export default function ChipPicker({ label, noneLabel, options, selectedId, onCh
         <View style={styles.card}>
             <Text style={styles.label}>{label}</Text>
             <View style={styles.chips}>
-                {/* Leave noneLabel out when one of the options must be picked */}
                 {noneLabel !== undefined && (
                     <Pressable
                         onPress={() => onChange(null)}

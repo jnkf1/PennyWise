@@ -1,5 +1,3 @@
-// Sample wallets shown the first time the app runs.
-// type is "cash", "card" or "bank".
 export const mockWallets = [
   {
     id: '1',

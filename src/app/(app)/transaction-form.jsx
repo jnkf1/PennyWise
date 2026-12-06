@@ -14,30 +14,23 @@ import { useGoals } from "../../context/GoalsContext";
 import { useWallets } from "../../context/WalletsContext";
 import ChipPicker from "../../components/ChipPicker";
 
-//Form Validation using Zod
 const transactionSchema = z.object({
     title: z.string().trim().min(1, "Enter a title"),
     amount: z.coerce.number("Enter the amount as a number").positive("Enter an amount above 0"),
     notes: z.string().trim().max(200, "Keep the note under 200 characters")
 })
 
-// One screen for both adding and editing.
-// When it is opened with an id, it edits that transaction.
 export default function TransactionFormScreen() {
     const params = useLocalSearchParams();
     const { transactions, addTransaction, updateTransaction } = useTransactions();
 
-    // The transaction being edited, or undefined when adding a new one
     const existing = transactions.find((t) => t.id === params.id);
     const isEditing = existing !== undefined;
 
-    // The savings goal this transaction starts with, if any.
-    // It comes from the transaction when editing, or from "Add Money" on the Savings tab.
     const { goals } = useGoals();
     const startGoalId = isEditing ? existing.goalId : params.goalId;
     const startGoal = goals.find((g) => g.id === startGoalId);
 
-    // Adding money to a goal starts as a savings transaction named after the goal
     let startTitle = "";
     let startType = "expense";
     if (isEditing) {
@@ -51,19 +44,14 @@ export default function TransactionFormScreen() {
         startType = "savings";
     }
 
-    // The goal picked in the form. null means the savings belong to no goal.
     const [selectedGoalId, setSelectedGoalId] = useState(startGoal !== undefined ? startGoal.id : null);
 
-    // The wallet this transaction starts with, if any.
-    // It comes from the transaction when editing, or from "Add Transaction" on a wallet.
     const { wallets } = useWallets();
     const startWalletId = isEditing ? existing.walletId : params.walletId;
     const startWallet = wallets.find((w) => w.id === startWalletId);
 
-    // The wallet picked in the form. null means no wallet.
     const [selectedWalletId, setSelectedWalletId] = useState(startWallet !== undefined ? startWallet.id : null);
 
-    // A new transaction opened from a wallet starts in that wallet's currency
     let startCurrency = "USD";
     if (isEditing) {
         startCurrency = existing.currency;
@@ -79,12 +67,8 @@ export default function TransactionFormScreen() {
 
     const [error, setError] = useState("");
 
-    // A withdrawal moves money out of savings and back into a wallet.
-    // It keeps that type: the type picker is hidden for it.
     const isWithdrawal = type === "withdrawal";
 
-    // Styling only: say what the wallet is used for with each type.
-    // Income goes into a wallet; expenses and savings come out of one.
     let walletLabel = "Pay from wallet";
     if (type === "income" || isWithdrawal) {
         walletLabel = "Add to wallet";
@@ -93,7 +77,6 @@ export default function TransactionFormScreen() {
         walletLabel = "Take from wallet";
     }
 
-    // Styling only: the wording for adding, editing and withdrawing
     let screenTitle = "Add Transaction";
     let subtitle = "Record money coming in, going out or set aside.";
     let saveText = "Save Transaction";
@@ -110,11 +93,8 @@ export default function TransactionFormScreen() {
 
     const selectedWallet = wallets.find((w) => w.id === selectedWalletId);
 
-    // A wallet must be picked, with one exception: a transaction whose
-    // wallet was deleted can be edited and stay without one.
     const walletOptional = isEditing && startWallet === undefined;
 
-    // Picking a wallet also switches the currency to that wallet's currency
     function pickWallet(walletId) {
         setSelectedWalletId(walletId);
         const wallet = wallets.find((w) => w.id === walletId);
@@ -127,7 +107,6 @@ export default function TransactionFormScreen() {
 
         setError("");
 
-        //Check the values against the zod schema
         const result = transactionSchema.safeParse({
             title: title,
             amount: amount,
@@ -148,9 +127,7 @@ export default function TransactionFormScreen() {
             return;
         }
 
-        // A withdrawal cannot take out more than is saved in the place it comes from
         if (isWithdrawal) {
-            // When editing, leave this withdrawal out so it is not counted against itself
             const otherTransactions = transactions.filter((t) => {
                 return t.id !== params.id;
             });
@@ -160,20 +137,16 @@ export default function TransactionFormScreen() {
                 available = getSavedForGoal(otherTransactions, selectedGoalId);
             }
 
-            // The small extra allows for rounding when converting currencies
             if (toUsd(result.data.amount, currency) > available + 0.005) {
                 setError("You only have " + formatUsd(Math.max(available, 0)) + " saved there.");
                 return;
             }
         }
 
-        // A transaction in a wallet is saved in that wallet's currency.
-        // An amount typed in another currency is converted first.
         let savedAmount = result.data.amount;
         let savedCurrency = currency;
         if (selectedWallet !== undefined && selectedWallet.currency !== currency) {
             const converted = convert(result.data.amount, currency, selectedWallet.currency);
-            // Round to the number of decimals the wallet's currency uses
             const factor = Math.pow(10, currencyInfo[selectedWallet.currency].decimals);
             savedAmount = Math.round(converted * factor) / factor;
             savedCurrency = selectedWallet.currency;
@@ -185,7 +158,6 @@ export default function TransactionFormScreen() {
             type: type,
             currency: savedCurrency,
             notes: result.data.notes,
-            // Only savings and withdrawals belong to a goal
             goalId: (type === "savings" || isWithdrawal) && selectedGoalId !== null ? selectedGoalId : undefined,
             walletId: selectedWallet !== undefined ? selectedWallet.id : undefined
         };
@@ -208,7 +180,6 @@ export default function TransactionFormScreen() {
                 <OptionPicker options={["expense", "income", "savings"]} selected={type} onChange={setType} />
             )}
 
-            {/* Every transaction must be in a wallet, so there is no "none" chip */}
             {wallets.length > 0 && (
                 <ChipPicker
                     label={walletLabel}
@@ -218,7 +189,6 @@ export default function TransactionFormScreen() {
                 />
             )}
 
-            {/* Without any wallet there is nothing to pick: send the user to make one */}
             {wallets.length === 0 && walletOptional === false && (
                 <View style={styles.noWalletBox}>
                     <Text style={styles.noWalletText}>
@@ -228,7 +198,6 @@ export default function TransactionFormScreen() {
                 </View>
             )}
 
-            {/* Savings can be put towards a goal, and withdrawals taken out of one */}
             {(type === "savings" || isWithdrawal) && goals.length > 0 && (
                 <ChipPicker
                     label={isWithdrawal ? "Withdraw from" : "Count towards a goal"}
@@ -279,7 +248,6 @@ export default function TransactionFormScreen() {
                 />
             </View>
 
-            {/* Show form errors for all fields */}
             {error.length > 0 &&
                 <Text style={styles.error}>{error}</Text>
             }

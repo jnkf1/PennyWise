@@ -23,15 +23,12 @@ function AddButton() {
 }
 
 export default function TabsLayout() {
-    // Space taken by the phone's own bottom bar (back / home buttons or gesture bar)
     const insets = useSafeAreaInsets();
 
     return (
         <Tabs
             screenOptions={{
-                // The root Stack already shows the PennyWise header for the tabs.
                 headerShown: false,
-                // Make the bar taller by the phone's bottom inset so its buttons stay visible
                 tabBarStyle: [
                     tabBarStyles.bar,
                     {

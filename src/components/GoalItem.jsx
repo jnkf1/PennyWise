@@ -3,10 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatUsd } from "../constants/currencies";
 import { colors } from "../constants/theme";
 
-// One savings goal card with its progress bar.
-// saved is how much has been put towards the goal so far, in US dollars.
 export default function GoalItem({ goal, saved, onAddMoney, onEdit, onDelete }) {
-    // Work out the percentage, never showing more than 100%
     let percent = 0;
     if (goal.target > 0) {
         percent = Math.round((saved / goal.target) * 100);

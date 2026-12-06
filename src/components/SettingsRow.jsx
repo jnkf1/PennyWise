@@ -2,9 +2,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/theme";
 
-// One line in a settings card.
-// With onPress it is a button and shows an arrow; without it, it only shows information.
-// danger={true} colours it red, for actions that remove something.
+
 export default function SettingsRow({ icon, label, value, onPress, danger, isLast }) {
     let color = colors.ink;
     let iconColor = colors.emerald;

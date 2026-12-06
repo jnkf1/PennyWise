@@ -3,10 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatAmount } from "../constants/currencies";
 import { colors } from "../constants/theme";
 
-// One wallet card: a place money is kept, such as cash or a card.
-// balance is in the wallet's own currency; count is how many transactions it has.
 export default function WalletItem({ wallet, balance, count, onAddTransaction, onEdit, onDelete }) {
-    // Styling only: pick the icon that matches the kind of wallet
     let iconName = "cash";
     if (wallet.type === "card") {
         iconName = "card";

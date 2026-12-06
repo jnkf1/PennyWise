@@ -20,13 +20,10 @@ export default function Wallets() {
     });
   }
 
-  // A wallet's balance: money in, minus money out and money set aside.
-  // Each amount is converted to the wallet's own currency first.
   function getBalance(wallet) {
     let balance = 0;
     for (const transaction of getTransactions(wallet)) {
       const amount = convert(transaction.amount, transaction.currency, wallet.currency);
-      // Income and savings withdrawals put money in; expenses and savings take it out
       if (transaction.type === "income" || transaction.type === "withdrawal") {
         balance += amount;
       } else {
@@ -48,7 +45,6 @@ export default function Wallets() {
     router.push({ pathname: "/transaction-form", params: { walletId: wallet.id } });
   }
 
-  // Deleting a wallet keeps its transactions: they are then listed under "No wallet"
   function confirmDelete(wallet) {
     const count = getTransactions(wallet).length;
 
@@ -86,8 +82,6 @@ export default function Wallets() {
     );
   }
 
-  // How much is held in each kind of wallet, in US dollars.
-  // The Home tab already shows the overall balance, so this shows the split instead.
   let cashTotal = 0;
   let cardTotal = 0;
   let bankTotal = 0;
@@ -102,7 +96,6 @@ export default function Wallets() {
     }
   }
 
-  // Transactions that are not in any existing wallet
   const walletIds = wallets.map((w) => {
     return w.id;
   });

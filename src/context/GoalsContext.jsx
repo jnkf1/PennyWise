@@ -5,13 +5,10 @@ import { loadData, saveData } from "../lib/storage";
 const GOALS_KEY = "goals";
 const GoalsContext = createContext(null);
 
-// Shares the savings goals with every screen, the same way
-// TransactionsContext shares the transactions.
 export function GoalsProvider(props) {
   const [goals, setGoals] = useState(mockGoals);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load the saved goals once, when the app starts
   useEffect(() => {
     async function loadGoals() {
       try {
@@ -28,7 +25,6 @@ export function GoalsProvider(props) {
     loadGoals();
   }, []);
 
-  // Save the goals every time they change, but not before loading has finished
   useEffect(() => {
     if (isLoading) {
       return;

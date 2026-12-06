@@ -6,7 +6,7 @@ export default function OptionPicker({ options, onChange, selected }) {
     }
     return [styles.filterButton];
   }
-  // Styling only: the selected option gets white text
+
   function getTextStyle(value) {
     if (selected === value) {
       return [styles.filterText, styles.activeFilterText];
@@ -22,7 +22,7 @@ export default function OptionPicker({ options, onChange, selected }) {
             onPress={() => onChange(option)}
             style={[getStyle(option)]}
           >
-            {/* Keep each label on one line; shrink it slightly if the button is narrow */}
+            
             <Text
               style={getTextStyle(option)}
               numberOfLines={1}

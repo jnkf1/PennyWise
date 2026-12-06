@@ -13,18 +13,14 @@ import { useWallets } from "../../context/WalletsContext";
 
 const walletTypes = ["cash", "card", "bank"];
 
-//Form Validation using Zod
 const walletSchema = z.object({
     title: z.string().trim().min(1, "Enter a name for the wallet").max(30, "Keep the name under 30 characters")
 })
 
-// One screen for both adding and editing a wallet.
-// When it is opened with an id, it edits that wallet.
 export default function WalletFormScreen() {
     const params = useLocalSearchParams();
     const { wallets, addWallet, updateWallet } = useWallets();
 
-    // The wallet being edited, or undefined when adding a new one
     const existing = wallets.find((w) => w.id === params.id);
     const isEditing = existing !== undefined;
 
@@ -36,7 +32,6 @@ export default function WalletFormScreen() {
     function handleSave() {
         setError("");
 
-        //Check the values against the zod schema
         const result = walletSchema.safeParse({
             title: title
         })
@@ -87,7 +82,6 @@ export default function WalletFormScreen() {
                 <OptionPicker options={currencies} selected={currency} onChange={setCurrency} />
             </View>
 
-            {/* Show form errors for all fields */}
             {error.length > 0 &&
                 <Text style={styles.error}>{error}</Text>
             }

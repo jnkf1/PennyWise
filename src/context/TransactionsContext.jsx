@@ -57,9 +57,7 @@ export function TransactionsProvider(props) {
       amount: transaction.amount,
       currency: transaction.currency,
       notes: transaction.notes,
-      // Only set for savings that were added to a goal
       goalId: transaction.goalId,
-      // The wallet (cash, card...) the money moved in or out of, if one was picked
       walletId: transaction.walletId,
       date: new Date().toISOString().slice(0, 10),
       createdAt: new Date().toISOString(),
@@ -68,7 +66,6 @@ export function TransactionsProvider(props) {
     setTransactions([newTransaction, ...transactions]);
   }
 
-  // Replace the fields of one transaction, keeping its id and dates.
   function updateTransaction(id, changes) {
     const updatedList = transactions.map((t) => {
       if (t.id !== id) {
@@ -89,7 +86,6 @@ export function TransactionsProvider(props) {
     setTransactions(updatedList);
   }
 
-  // Remove one transaction by keeping every other one.
   function deleteTransaction(id) {
     const remaining = transactions.filter((t) => {
       return t.id !== id;

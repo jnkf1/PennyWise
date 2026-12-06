@@ -15,7 +15,6 @@ export default function Savings() {
   const { goals, deleteGoal, isLoading } = useGoals();
   const { transactions } = useTransactions();
 
-  // A goal's progress: the savings linked to it, minus what was withdrawn from it
   function getSaved(goal) {
     return getSavedForGoal(transactions, goal.id);
   }
@@ -28,12 +27,10 @@ export default function Savings() {
     router.push({ pathname: "/goal-form", params: { id: goal.id } });
   }
 
-  // Adding money is a normal savings transaction that remembers its goal
   function openAddMoney(goal) {
     router.push({ pathname: "/transaction-form", params: { goalId: goal.id } });
   }
 
-  // Withdrawing is a transaction that moves money out of savings into a wallet
   function openWithdraw() {
     router.push({ pathname: "/transaction-form", params: { mode: "withdraw" } });
   }
@@ -57,7 +54,6 @@ export default function Savings() {
     );
   }
 
-  // Everything saved, whether or not it belongs to a goal
   const totalSaved = getTotalSaved(transactions);
 
   let savedForGoals = 0;
@@ -65,7 +61,6 @@ export default function Savings() {
     savedForGoals += getSaved(goal);
   }
 
-  // What is left over was saved without picking a goal
   const savedWithoutGoal = totalSaved - savedForGoals;
 
   return (
@@ -88,7 +83,6 @@ export default function Savings() {
         </View>
       </View>
 
-      {/* There must be savings before any can be taken out */}
       {totalSaved > 0 && (
         <Pressable
           onPress={openWithdraw}

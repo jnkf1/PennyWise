@@ -1,5 +1,3 @@
-// Sample transactions shown the first time the app runs, newest first.
-// walletId and goalId match the ids in mock-wallets.js and mock-goals.js.
 export const mockTransactions = [
   {
     id: '12',

@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useWallets } from "../context/WalletsContext";
 
 export default function TransactionItem({ transaction, onOpen }) {
-    // The wallet this transaction belongs to, if it has one that still exists
     const { wallets } = useWallets();
     const wallet = wallets.find((w) => w.id === transaction.walletId);
 
@@ -17,8 +16,7 @@ export default function TransactionItem({ transaction, onOpen }) {
     if (transaction.type === "expense") {
         sign = "-";
     }
-
-    // Styling only: pick the icon and colours that match the transaction type
+    
     let iconName = "arrow-down";
     let color = "#176B4D";
     let tint = "#E3F4EA";

@@ -18,7 +18,6 @@ export default function LoginScreen() {
 
   const { login } = useAuth();
 
-  //Form Validation using Zod
   const loginSchema = z.object({
     email: z.email("Enter a valid email address."),
     password: z.string().min(6, "Use at least 6 characters for the password"),
@@ -27,7 +26,6 @@ export default function LoginScreen() {
   async function handleLogin() {
     setError("");
 
-    //Check the values against the zod schema
     const result = loginSchema.safeParse({
       email: email,
       password: password,
@@ -94,7 +92,6 @@ export default function LoginScreen() {
         placeholder="Password"
       />
 
-      {/* Show form errors for all fields */}
       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
 
       <AppButton text="Log In" onPress={handleLogin} style={styles.submit} />

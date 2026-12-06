@@ -9,19 +9,15 @@ import AppTextInput from "../../components/AppTextInput";
 import { colors } from "../../constants/theme";
 import { useGoals } from "../../context/GoalsContext";
 
-//Form Validation using Zod
 const goalSchema = z.object({
     title: z.string().trim().min(1, "Enter a name for the goal"),
     target: z.coerce.number("Enter the target as a number").positive("Enter a target above 0")
 })
 
-// One screen for both creating and editing a goal.
-// When it is opened with an id, it edits that goal.
 export default function GoalFormScreen() {
     const params = useLocalSearchParams();
     const { goals, addGoal, updateGoal } = useGoals();
 
-    // The goal being edited, or undefined when creating a new one
     const existing = goals.find((g) => g.id === params.id);
     const isEditing = existing !== undefined;
 
@@ -32,7 +28,6 @@ export default function GoalFormScreen() {
     function handleSave() {
         setError("");
 
-        //Check the values against the zod schema
         const result = goalSchema.safeParse({
             title: title,
             target: target
@@ -86,7 +81,6 @@ export default function GoalFormScreen() {
                 />
             </View>
 
-            {/* Show form errors for all fields */}
             {error.length > 0 &&
                 <Text style={styles.error}>{error}</Text>
             }

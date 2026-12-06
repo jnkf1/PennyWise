@@ -13,7 +13,6 @@ export default function TransactionDetailsScreen() {
     const { transactions, deleteTransaction } = useTransactions();
     const { wallets } = useWallets();
 
-    // Read the transaction from shared state so edits show up here straight away
     const transaction = transactions.find((t) => t.id === params.id);
 
     function goBack() {
@@ -24,8 +23,6 @@ export default function TransactionDetailsScreen() {
         }
     }
 
-    // The transaction may be missing, for example right after it was deleted.
-    // This check must stay above every use of transaction.id or transaction.title.
     if (transaction === undefined) {
         return (
             <AppScreen centered={true}>
@@ -39,7 +36,6 @@ export default function TransactionDetailsScreen() {
         );
     }
 
-    // Copy the values the buttons need, now that we know the transaction exists
     const transactionId = transaction.id;
     const transactionTitle = transaction.title;
 
@@ -62,12 +58,10 @@ export default function TransactionDetailsScreen() {
     }
 
     function handleDelete() {
-        // Leave this screen first, so it does not show "not found" for a moment
         goBack();
         deleteTransaction(transactionId);
     }
 
-    // Styling only: pick the icon, colours and sign that match the transaction type
     let iconName = "arrow-down";
     let color = colors.emerald;
     let tint = colors.mintTint;
@@ -87,7 +81,6 @@ export default function TransactionDetailsScreen() {
         color = colors.forest;
     }
 
-    // The wallet this transaction belongs to, if it has one that still exists
     const wallet = wallets.find((w) => w.id === transaction.walletId);
 
     const hasNotes = transaction.notes !== undefined && transaction.notes.length > 0;

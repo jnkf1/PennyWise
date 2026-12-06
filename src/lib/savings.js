@@ -1,7 +1,5 @@
 import { toUsd } from "../constants/currencies";
 
-// How much one transaction changes the savings, in US dollars.
-// Savings add to them, withdrawals take away, everything else leaves them alone.
 export function getSavedChange(transaction) {
   const amountInUsd = toUsd(transaction.amount, transaction.currency);
   if (transaction.type === "savings") {
@@ -31,7 +29,6 @@ export function getSavedForGoal(transactions, goalId) {
   return total;
 }
 
-// What is saved without belonging to any existing goal.
 export function getSavedWithoutGoal(transactions, goals) {
   let savedForGoals = 0;
   for (const goal of goals) {
