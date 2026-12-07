@@ -1,6 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../../lib/alert";
 
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
@@ -55,7 +56,7 @@ export default function Wallets() {
     if (count > 1) {
       message += ` Its ${count} transactions are kept and move to "No wallet".`;
     }
-    Alert.alert(`Delete ${wallet.title}?`, message, [
+    showAlert(`Delete ${wallet.title}?`, message, [
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: () => deleteWallet(wallet.id) },
     ]);

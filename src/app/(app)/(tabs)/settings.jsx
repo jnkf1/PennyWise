@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../../lib/alert";
 
 import AppScreen from "../../../components/AppScreen";
 import SettingsRow from "../../../components/SettingsRow";
@@ -25,7 +26,7 @@ export default function Settings() {
   }
 
   function confirmLogout() {
-    Alert.alert("Log out?", "You will need to log in again to see your transactions.", [
+    showAlert("Log out?", "You will need to log in again to see your transactions.", [
       { text: "Cancel", style: "cancel" },
       { text: "Log Out", style: "destructive", onPress: handleLogout },
     ]);
@@ -40,12 +41,12 @@ export default function Settings() {
       }
       router.replace("/");
     } catch {
-      Alert.alert("Could not log out", "Please try again.");
+      showAlert("Could not log out", "Please try again.");
     }
   }
 
   function confirmDeleteAccount() {
-    Alert.alert(
+    showAlert(
       "Delete account?",
       "All your transactions will be erased from this device and you will be logged out. This cannot be undone.",
       [
@@ -63,7 +64,7 @@ export default function Settings() {
   }
 
   function confirmDeleteAll() {
-    Alert.alert(
+    showAlert(
       "Delete all transactions?",
       "Every transaction will be removed. This cannot be undone.",
       [

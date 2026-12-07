@@ -1,6 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../../lib/alert";
 
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
@@ -36,7 +37,7 @@ export default function Savings() {
   }
 
   function confirmDelete(goal) {
-    Alert.alert(
+    showAlert(
       "Delete goal?",
       `"${goal.title}" will be removed. The money you saved stays in your transactions.`,
       [

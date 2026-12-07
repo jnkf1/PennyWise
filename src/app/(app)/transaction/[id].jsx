@@ -1,6 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router, useLocalSearchParams } from "expo-router";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../../lib/alert";
 
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
@@ -47,7 +48,7 @@ export default function TransactionDetailsScreen() {
     }
 
     function confirmDelete() {
-        Alert.alert(
+        showAlert(
             "Delete transaction?",
             `"${transactionTitle}" will be removed. This cannot be undone.`,
             [
