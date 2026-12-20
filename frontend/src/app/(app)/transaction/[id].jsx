@@ -1,6 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { showAlert } from "../../../lib/alert";
 
 import AppButton from "../../../components/AppButton";
@@ -11,7 +12,9 @@ import { useWallets } from "../../../context/WalletsContext";
 
 export default function TransactionDetailsScreen() {
     const params = useLocalSearchParams();
-    const { transactions, deleteTransaction } = useTransactions();
+    const { transactions, deleteTransaction, isLoading } = useTransactions();
+    // true while the delete request is on its way to the backend
+    const [isDeleting, setIsDeleting] = useState(false);
     const { wallets } = useWallets();
 
     const transaction = transactions.find((t) => t.id === params.id);
@@ -22,6 +25,15 @@ export default function TransactionDetailsScreen() {
         } else {
             router.replace("/dashboard");
         }
+    }
+
+    // Still loading the list, or the delete just finished and the screen is closing
+    if (transaction === undefined && (isLoading || isDeleting)) {
+        return (
+            <AppScreen centered={true}>
+                <ActivityIndicator size="large" color={colors.emerald} />
+            </AppScreen>
+        );
     }
 
     if (transaction === undefined) {
@@ -58,9 +70,16 @@ export default function TransactionDetailsScreen() {
         );
     }
 
-    function handleDelete() {
-        goBack();
-        deleteTransaction(transactionId);
+    async function handleDelete() {
+        setIsDeleting(true);
+        try {
+            // Wait for the backend, so the screen only closes once it is really deleted
+            await deleteTransaction(transactionId);
+            goBack();
+        } catch (error) {
+            setIsDeleting(false);
+            showAlert("Could not delete", error.message);
+        }
     }
 
     let iconName = "arrow-down";
@@ -136,6 +155,7 @@ export default function TransactionDetailsScreen() {
                 <Pressable
                     style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
                     onPress={openEdit}
+                    disabled={isDeleting}
                     accessibilityRole="button"
                     accessibilityLabel="Edit transaction"
                 >
@@ -145,11 +165,12 @@ export default function TransactionDetailsScreen() {
                 <Pressable
                     style={({ pressed }) => [styles.deleteButton, pressed && styles.deleteButtonPressed]}
                     onPress={confirmDelete}
+                    disabled={isDeleting}
                     accessibilityRole="button"
                     accessibilityLabel="Delete transaction"
                 >
                     <Ionicons name="trash-outline" size={20} color={colors.coral} />
-                    <Text style={styles.deleteButtonText}>Delete</Text>
+                    <Text style={styles.deleteButtonText}>{isDeleting ? "Deleting…" : "Delete"}</Text>
                 </Pressable>
             </View>
         </AppScreen>

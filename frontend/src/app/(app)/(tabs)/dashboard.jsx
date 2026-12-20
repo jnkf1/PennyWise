@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import AppScreen from "../../../components/AppScreen";
 import TransactionItem from "../../../components/TransactionItem";
+import LoadError from "../../../components/LoadError";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useAuth } from "../../../context/AuthContext";
 import { formatUsd, toUsd } from "../../../constants/currencies";
@@ -10,7 +11,7 @@ import { router } from "expo-router";
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const {transactions, addTransaction} = useTransactions();
+  const { transactions, isLoading, error, loadTransactions } = useTransactions();
 
   function openTransactionDetails(transaction) {
     router.push({
@@ -119,7 +120,14 @@ export default function Dashboard() {
           <Ionicons name="chevron-forward" size={16} color="#176B4D" />
         </Pressable>
       </View>
-      {transactions.length === 0 && (
+      {isLoading && (
+        <View style={styles.emptyBox}>
+          <ActivityIndicator size="large" color="#176B4D" />
+          <Text style={styles.emptyText}>Loading your transactions…</Text>
+        </View>
+      )}
+      {error.length > 0 && <LoadError message={error} onRetry={loadTransactions} />}
+      {isLoading === false && error.length === 0 && transactions.length === 0 && (
         <View style={styles.emptyBox}>
           <Ionicons name="receipt-outline" size={32} color="#61736b" />
           <Text style={styles.emptyText}>No transactions yet. Add your first one above.</Text>

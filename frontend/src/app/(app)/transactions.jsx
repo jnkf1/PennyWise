@@ -7,13 +7,14 @@ import AppButton from "../../components/AppButton";
 import AppScreen from "../../components/AppScreen";
 import OptionPicker from "../../components/OptionPicker";
 import TransactionItem from "../../components/TransactionItem";
+import LoadError from "../../components/LoadError";
 import { colors } from "../../constants/theme";
 import { useTransactions } from "../../context/TransactionsContext";
 import { useWallets } from "../../context/WalletsContext";
 import ChipPicker from "../../components/ChipPicker";
 
 export default function AllTransactionsScreen() {
-    const { transactions, isLoading } = useTransactions();
+    const { transactions, isLoading, error, loadTransactions } = useTransactions();
     const { wallets } = useWallets();
 
     const [walletFilter, setWalletFilter] = useState(null);
@@ -42,6 +43,14 @@ export default function AllTransactionsScreen() {
         return (
             <AppScreen centered={true}>
                 <ActivityIndicator size="large" color={colors.emerald} />
+            </AppScreen>
+        );
+    }
+
+    if (error.length > 0) {
+        return (
+            <AppScreen centered={true}>
+                <LoadError message={error} onRetry={loadTransactions} />
             </AppScreen>
         );
     }
