@@ -66,6 +66,8 @@ export default function TransactionFormScreen() {
     const [notes, setNotes] = useState(isEditing && existing.notes ? existing.notes : "");
 
     const [error, setError] = useState("");
+    // true while the save request is on its way to the backend
+    const [isSaving, setIsSaving] = useState(false);
 
     const isWithdrawal = type === "withdrawal";
 
@@ -103,7 +105,7 @@ export default function TransactionFormScreen() {
         }
     }
 
-    function handleSave() {
+    async function handleSave() {
 
         setError("");
 
@@ -162,12 +164,20 @@ export default function TransactionFormScreen() {
             walletId: selectedWallet !== undefined ? selectedWallet.id : undefined
         };
 
-        if (isEditing) {
-            updateTransaction(existing.id, values);
-        } else {
-            addTransaction(values);
+        setIsSaving(true);
+        try {
+            // Wait for the backend, so the screen only closes once it is really saved
+            if (isEditing) {
+                await updateTransaction(existing.id, values);
+            } else {
+                await addTransaction(values);
+            }
+            router.back();
+        } catch (error) {
+            // Shows the backend's message and keeps the form open to try again
+            setError(error.message);
+            setIsSaving(false);
         }
-        router.back();
     }
 
     return (
@@ -253,8 +263,9 @@ export default function TransactionFormScreen() {
             }
 
             <AppButton
-                text={saveText}
+                text={isSaving ? "Saving…" : saveText}
                 onPress={handleSave}
+                disabled={isSaving}
                 style={styles.saveButton}
             />
         </AppScreen>
