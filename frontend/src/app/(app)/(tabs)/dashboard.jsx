@@ -1,9 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import AppScreen from "../../../components/AppScreen";
-import AppButton from "../../../components/AppButton";
 import TransactionItem from "../../../components/TransactionItem";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useAuth } from "../../../context/AuthContext";
@@ -48,7 +46,7 @@ export default function Dashboard() {
       totalSaved -= amountInUsd;
     }
 
-    if(transaction.date.startsWith(thisMonth)==true) {
+    if(transaction.date.startsWith(thisMonth)===true) {
       if (transaction.type === "income") {
         monthIncome += amountInUsd;
       } else if (transaction.type === "expense") {
@@ -65,7 +63,7 @@ export default function Dashboard() {
         
         <View style={styles.headerText}>
           <Text style={styles.heading}>Hi {user ? user.name : ""}!</Text>
-          <Text style={styles.subtitle}>Here's where your money's going!</Text>
+          <Text style={styles.subtitle}>{"Here's where your money's going!"}</Text>
         </View>
         
       </View>
