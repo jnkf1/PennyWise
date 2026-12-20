@@ -6,7 +6,7 @@ In Project 2 the app became full-stack. It now has its own backend built with No
 
 Project 2 — Mobile Application Development with Expo.
 
-Submitted commit: REPLACE_WITH_FINAL_COMMIT_HASH
+Submitted commit: 6db8c44
 
 ## Setup
 
