@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useState, useEffect } from "react";
+import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { router } from "expo-router";
 import { apiRequest } from "../lib/api";
+import { showAlert } from "../lib/alert";
 import { saveData, loadData, deleteData } from "../lib/storage";
 
 // Where the login session (token and user) is kept on the device,
@@ -13,6 +14,10 @@ export function AuthProvider(props) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Several requests can fail with 401 at the same moment (transactions, wallets
+  // and goals all load together). This remembers that the "session expired"
+  // message was already shown, so the user sees it once and not three times.
+  const expiryShown = useRef(false);
 
   // When the app opens, bring back the saved session if there is one
   useEffect(() => {
@@ -42,6 +47,7 @@ export function AuthProvider(props) {
     });
 
     await saveData(SESSION, { token: result.token, user: result.user });
+    expiryShown.current = false;
     setToken(result.token);
     setUser(result.user);
   }
@@ -73,10 +79,15 @@ export function AuthProvider(props) {
       } catch (error) {
         if (error.status === 401) {
           await logout();
-          if (router.canDismiss()) {
-            router.dismissAll();
+          if (expiryShown.current === false) {
+            expiryShown.current = true;
+            if (router.canDismiss()) {
+              router.dismissAll();
+            }
+            router.replace("/");
+            // Tell the user why they are back on the welcome screen
+            showAlert("Session expired", "Your login has expired. Please log in again.");
           }
-          router.replace("/");
         }
         throw error;
       }
