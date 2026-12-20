@@ -1,6 +1,6 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import * as z from "zod";
 import AppButton from "../../components/AppButton";
@@ -20,7 +20,26 @@ const transactionSchema = z.object({
     notes: z.string().trim().max(200, "Keep the note under 200 characters")
 })
 
+// The screen. The form fills in its starting values (which wallet is picked,
+// whether it is editing) from the three lists the moment it first appears,
+// so it must not appear until all three have loaded. Until then, show a spinner.
 export default function TransactionFormScreen() {
+    const transactionsState = useTransactions();
+    const goalsState = useGoals();
+    const walletsState = useWallets();
+
+    if (transactionsState.isLoading || goalsState.isLoading || walletsState.isLoading) {
+        return (
+            <AppScreen centered={true}>
+                <ActivityIndicator size="large" color="#176B4D" />
+            </AppScreen>
+        );
+    }
+
+    return <TransactionForm />;
+}
+
+function TransactionForm() {
     const params = useLocalSearchParams();
     const { transactions, addTransaction, updateTransaction } = useTransactions();
 
