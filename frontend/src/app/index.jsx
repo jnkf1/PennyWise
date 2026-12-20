@@ -1,5 +1,5 @@
 import { router, Redirect } from "expo-router";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import AppButton from "../components/AppButton";
 import AppScreen from "../components/AppScreen";
@@ -24,6 +24,10 @@ export default function WelcomeScreen() {
     router.push("/login");
   }
 
+  function openRegister() {
+    router.push("/register");
+  }
+
   return (
     <AppScreen contentStyle={styles.screen}>
       <View style={styles.blobTop} />
@@ -43,7 +47,17 @@ export default function WelcomeScreen() {
         accessibilityLabel="PennyWise clown mascot holding up a gold coin"
       />
 
-      <AppButton onPress={openLogin} text="Get Started  →" style={styles.cta} />
+      <View>
+        <AppButton onPress={openLogin} text="Get Started  →" style={styles.cta} />
+        <Pressable
+          onPress={openRegister}
+          style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Create account"
+        >
+          <Text style={styles.secondaryText}>Create account</Text>
+        </Pressable>
+      </View>
     </AppScreen>
   );
 }
@@ -100,5 +114,22 @@ const styles = StyleSheet.create({
   cta: {
     paddingVertical: 18,
     borderRadius: 16,
+  },
+  secondary: {
+    alignItems: "center",
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: "#176B4D",
+    backgroundColor: "#FFFFFF",
+    marginTop: 6,
+  },
+  secondaryPressed: {
+    backgroundColor: "#E3F4EA",
+  },
+  secondaryText: {
+    color: "#176B4D",
+    fontSize: 17,
+    fontWeight: "700",
   },
 });
