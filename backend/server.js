@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import express from "express";
 import users from "./routes/users.js";
+import auth from "./routes/auth.js";
 
 import errorHandler from "./middleware/errorHandler.js";
 
@@ -13,6 +14,7 @@ app.use(express.json());
 
 //register the routes
 app.use("/users", users);
+app.use("/auth", auth);
 
 app.get("/", (req, res) => {
     res.status(200).json({
