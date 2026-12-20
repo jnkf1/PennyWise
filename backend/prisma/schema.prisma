@@ -17,6 +17,7 @@ model User {
     passwordHash String
     createdAt    DateTime @default(now())
     wallets      Wallet[]
+    goals        Goal[]
 }
 
 model Wallet {
@@ -24,6 +25,16 @@ model Wallet {
     title     String
     type      String
     currency  String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    userId    Int
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Goal {
+    id        Int      @id @default(autoincrement())
+    title     String
+    target    Float
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
     userId    Int
