@@ -15,6 +15,19 @@ const createSchema = z.strictObject({
     goalId: z.number().int().positive().nullable().optional()
 })
 
+// Same fields as createSchema, but all optional: PATCH changes only what is sent
+const updateSchema = z.strictObject({
+    type: z.enum(["income", "expense", "savings", "withdrawal"], "Type must be income, expense, savings or withdrawal").optional(),
+    title: z.string("Enter a title").trim().min(1, "Enter a title").max(100, "Keep the title under 100 characters").optional(),
+    amount: z.number("Enter the amount as a number").positive("Enter an amount above 0").optional(),
+    currency: z.enum(["USD", "EUR", "LBP"], "Currency must be USD, EUR or LBP").optional(),
+    notes: z.string().trim().max(200, "Keep the note under 200 characters").optional(),
+    walletId: z.number().int().positive().nullable().optional(),
+    goalId: z.number().int().positive().nullable().optional()
+}).refine((data) => {
+    return Object.keys(data).length > 0;
+}, { message: "Send at least one field to update" });
+
 // A transaction may only point at a wallet and a goal that belong to the same user.
 // Returns an error message, or null when everything is fine.
 async function checkWalletAndGoal(userId, walletId, goalId) {
@@ -99,5 +112,64 @@ router.post("/", validate(createSchema), async (req, res) => {
 
     res.status(201).json(transaction);
 });
+
+// Update a transaction
+router.patch("/:id", validate(updateSchema), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({
+            error: "Invalid transaction ID."
+        });
+    }
+
+    const problem = await checkWalletAndGoal(req.user.id, req.body.walletId, req.body.goalId);
+    if (problem) {
+        return res.status(400).json({ error: problem });
+    }
+
+    try {
+        // userId is part of the search, so a user can only update their own transaction
+        const transaction = await prisma.transaction.update({
+            where: { id: id, userId: req.user.id },
+            data: req.body
+        });
+
+        res.json(transaction);
+    } catch (error) {
+        //P2025: Prisma found no transaction with this ID for this user
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                error: "Transaction not found"
+            });
+        }
+        throw error;
+    }
+});
+
+// Delete a transaction
+router.delete("/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({
+            error: "Invalid transaction ID."
+        });
+    }
+
+    try {
+        await prisma.transaction.delete({
+            where: { id: id, userId: req.user.id }
+        });
+
+        res.status(204).end();
+    } catch (error) {
+        //P2025: Prisma found no transaction with this ID for this user
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                error: "Transaction not found"
+            });
+        }
+        throw error;
+    }
+})
 
 export default router;
