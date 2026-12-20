@@ -1,101 +1,128 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { mockTransactions } from "../data/mock-transactions";
-import { loadData, saveData } from "../lib/storage";
+import { useAuth } from "./AuthContext";
 
-const TRANSACTIONS_KEY = "transactions";
 const TransactionsContext = createContext(null);
 
+// Turns a transaction from the backend into the shape the screens use:
+// ids as text (route params are text), the date as YYYY-MM-DD,
+// and empty values instead of null.
+function fromApi(record) {
+  return {
+    ...record,
+    id: String(record.id),
+    walletId: record.walletId === null ? undefined : String(record.walletId),
+    goalId: record.goalId === null ? undefined : String(record.goalId),
+    notes: record.notes === null ? "" : record.notes,
+    date: record.date.slice(0, 10),
+  };
+}
+
+// Picks the fields the backend accepts when creating or updating.
+// Wallets and goals are not saved in the database yet, so their links are left out for now.
+function toApi(values) {
+  return {
+    type: values.type,
+    title: values.title,
+    amount: values.amount,
+    currency: values.currency,
+    notes: values.notes,
+  };
+}
 
 export function TransactionsProvider(props) {
-  const [transactions, setTransactions] = useState(mockTransactions);
-  const [isLoading, setIsLoading] = useState(true);
+  const { token, authRequest } = useAuth();
 
+  const [transactions, setTransactions] = useState([]);
+  // A message when the list could not be loaded, otherwise ""
+  const [error, setError] = useState("");
+  // The login token the list above was loaded with. While it is different
+  // from the current token, the list belongs to nobody or to a previous user.
+  const [loadedToken, setLoadedToken] = useState(null);
+
+  // Adding 1 to this number makes the effect below run again ("Try again")
+  const [reloadCount, setReloadCount] = useState(0);
+
+  // Gets the logged-in user's transactions from the backend.
+  // Runs whenever a user logs in, and again when a reload is asked for.
   useEffect(() => {
-    async function loadTransactions() {
+    if (!token) {
+      return;
+    }
+
+    async function load() {
+      let list = [];
+      let message = "";
       try {
-        const savedTransactions = await loadData(TRANSACTIONS_KEY);
-        if (savedTransactions !== null) {
-          setTransactions(savedTransactions);
-        }
+        const records = await authRequest("/transactions");
+        list = records.map(fromApi);
       } catch (error) {
-        console.error("Error loading transactions:", error);
+        message = error.message;
       }
-      finally {
-        setIsLoading(false);
-      }
+      setTransactions(list);
+      setError(message);
+      setLoadedToken(token);
     }
-    loadTransactions();
-  }, []);
 
-  useEffect( () => {
-      if (isLoading) {  
-        return;
-      }
-      saveData(TRANSACTIONS_KEY, transactions)  
-      .catch((error) => {
-      console.error("Error saving transactions:", error);
+    load();
+  }, [token, authRequest, reloadCount]);
+
+  // Used by a "Try again" button after a failed load
+  function loadTransactions() {
+    setLoadedToken(null);
+    setReloadCount((count) => count + 1);
+  }
+
+  // Only show the list if it was loaded for the user who is logged in now.
+  // After a logout or a switch of account this is false, so the screens get
+  // an empty list and never show someone else's transactions.
+  const isCurrent = token !== null && loadedToken === token;
+  const isLoading = token !== null && loadedToken !== token;
+
+  // The three functions below change the database first and the list second,
+  // so the screen only shows what was really saved.
+  // Each one throws an Error if the backend refuses, for the screen to show.
+
+  async function addTransaction(transaction) {
+    const created = await authRequest("/transactions", {
+      method: "POST",
+      body: toApi(transaction),
+    });
+    setTransactions((current) => [fromApi(created), ...current]);
+  }
+
+  async function updateTransaction(id, changes) {
+    const updated = await authRequest("/transactions/" + id, {
+      method: "PATCH",
+      body: toApi(changes),
+    });
+    setTransactions((current) =>
+      current.map((t) => {
+        return t.id === id ? fromApi(updated) : t;
       })
-  }, 
-  [transactions, isLoading]);
-    
-
-  function addTransaction(transaction) {
-    const id = transactions.map((t) => {
-        return parseInt(t.id);
-    })
-    let newId = 0;
-    if (id.length > 0) {
-        newId = Math.max(...id);
-    }
-    newId += 1;
-
-
-    const newTransaction = {
-      id: newId.toString(),
-      type: transaction.type,
-      title: transaction.title,
-      amount: transaction.amount,
-      currency: transaction.currency,
-      notes: transaction.notes,
-      goalId: transaction.goalId,
-      walletId: transaction.walletId,
-      date: new Date().toISOString().slice(0, 10),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setTransactions([newTransaction, ...transactions]);
+    );
   }
 
-  function updateTransaction(id, changes) {
-    const updatedList = transactions.map((t) => {
-      if (t.id !== id) {
-        return t;
-      }
-      return {
-        ...t,
-        type: changes.type,
-        title: changes.title,
-        amount: changes.amount,
-        currency: changes.currency,
-        notes: changes.notes,
-        goalId: changes.goalId,
-        walletId: changes.walletId,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-    setTransactions(updatedList);
-  }
-
-  function deleteTransaction(id) {
-    const remaining = transactions.filter((t) => {
-      return t.id !== id;
-    });
-    setTransactions(remaining);
+  async function deleteTransaction(id) {
+    await authRequest("/transactions/" + id, { method: "DELETE" });
+    setTransactions((current) =>
+      current.filter((t) => {
+        return t.id !== id;
+      })
+    );
   }
 
   return (
     <TransactionsContext.Provider
-      value={{ transactions, setTransactions, addTransaction, updateTransaction, deleteTransaction, isLoading }}
+      value={{
+        transactions: isCurrent ? transactions : [],
+        setTransactions,
+        addTransaction,
+        updateTransaction,
+        deleteTransaction,
+        loadTransactions,
+        isLoading,
+        error: isCurrent ? error : "",
+      }}
     >
       {props.children}
     </TransactionsContext.Provider>

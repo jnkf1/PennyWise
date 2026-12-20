@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useCallback, useContext, useState, useEffect } from "react";
+import { router } from "expo-router";
 import { apiRequest } from "../lib/api";
 import { saveData, loadData, deleteData } from "../lib/storage";
 
@@ -55,14 +56,36 @@ export function AuthProvider(props) {
     await login(email, password);
   }
 
-  async function logout() {
+  const logout = useCallback(async () => {
     await deleteData(SESSION);
     setToken(null);
     setUser(null);
-  }
+  }, []);
+
+  // For the protected routes (transactions, wallets, goals).
+  // Sends the request with the login token in the Authorization header.
+  // A 401 answer means the token has expired or is no longer valid,
+  // so the user is logged out and sent back to the welcome screen.
+  const authRequest = useCallback(
+    async (path, options = {}) => {
+      try {
+        return await apiRequest(path, { ...options, token: token });
+      } catch (error) {
+        if (error.status === 401) {
+          await logout();
+          if (router.canDismiss()) {
+            router.dismissAll();
+          }
+          router.replace("/");
+        }
+        throw error;
+      }
+    },
+    [token, logout]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, authRequest }}>
       {props.children}
     </AuthContext.Provider>
   );
