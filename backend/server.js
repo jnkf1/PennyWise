@@ -5,6 +5,7 @@ import users from "./routes/users.js";
 import auth from "./routes/auth.js";
 import transactions from "./routes/transactions.js";
 import wallets from "./routes/wallets.js";
+import goals from "./routes/goals.js";
 
 import errorHandler from "./middleware/errorHandler.js";
 import requireAuth from "./middleware/auth.js";
@@ -20,6 +21,7 @@ app.use("/users", users);
 app.use("/auth", auth);
 app.use("/transactions", requireAuth, transactions);
 app.use("/wallets", requireAuth, wallets);
+app.use("/goals", requireAuth, goals);
 
 app.get("/", (req, res) => {
     res.status(200).json({
