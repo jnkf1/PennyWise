@@ -7,14 +7,10 @@ import SettingsRow from "../../../components/SettingsRow";
 import { colors } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useTransactions } from "../../../context/TransactionsContext";
-import { useGoals } from "../../../context/GoalsContext";
-import { useWallets } from "../../../context/WalletsContext";
 
 export default function Settings() {
-  const { user, logout } = useAuth();
-  const { transactions, setTransactions } = useTransactions();
-  const { setGoals } = useGoals();
-  const { setWallets } = useWallets();
+  const { user, logout, deleteAccount } = useAuth();
+  const { transactions, deleteAllTransactions } = useTransactions();
 
   let name = "";
   let email = "";
@@ -32,14 +28,18 @@ export default function Settings() {
     ]);
   }
 
+  // Back to the welcome screen, with no way to go "back" into the app
+  function openWelcome() {
+    if (router.canDismiss()) {
+      router.dismissAll();
+    }
+    router.replace("/");
+  }
+
   async function handleLogout() {
     try {
       await logout();
-
-      if (router.canDismiss()) {
-        router.dismissAll();
-      }
-      router.replace("/");
+      openWelcome();
     } catch {
       showAlert("Could not log out", "Please try again.");
     }
@@ -48,7 +48,7 @@ export default function Settings() {
   function confirmDeleteAccount() {
     showAlert(
       "Delete account?",
-      "All your transactions will be erased from this device and you will be logged out. This cannot be undone.",
+      "Your account and all its wallets, goals and transactions will be permanently deleted. This cannot be undone.",
       [
         { text: "Cancel", style: "cancel" },
         { text: "Delete Account", style: "destructive", onPress: handleDeleteAccount },
@@ -57,10 +57,13 @@ export default function Settings() {
   }
 
   async function handleDeleteAccount() {
-    setTransactions([]);
-    setGoals([]);
-    setWallets([]);
-    await handleLogout();
+    try {
+      // The backend deletes the account and everything that belongs to it
+      await deleteAccount();
+      openWelcome();
+    } catch (error) {
+      showAlert("Could not delete account", error.message);
+    }
   }
 
   function confirmDeleteAll() {
@@ -69,9 +72,18 @@ export default function Settings() {
       "Every transaction will be removed. This cannot be undone.",
       [
         { text: "Cancel", style: "cancel" },
-        { text: "Delete All", style: "destructive", onPress: () => setTransactions([]) },
+        { text: "Delete All", style: "destructive", onPress: handleDeleteAll },
       ]
     );
+  }
+
+  async function handleDeleteAll() {
+    try {
+      await deleteAllTransactions();
+      showAlert("Done", "All your transactions were deleted.");
+    } catch (error) {
+      showAlert("Could not delete", error.message);
+    }
   }
 
   return (

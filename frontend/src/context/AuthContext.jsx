@@ -84,8 +84,17 @@ export function AuthProvider(props) {
     [token, logout]
   );
 
+  // Deletes the logged-in user's account from the database, with all its
+  // wallets, goals and transactions, then clears the login on this device.
+  async function deleteAccount() {
+    await authRequest("/users/me", { method: "DELETE" });
+    await logout();
+  }
+
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, authRequest }}>
+    <AuthContext.Provider
+      value={{ user, token, isLoading, login, register, logout, deleteAccount, authRequest }}
+    >
       {props.children}
     </AuthContext.Provider>
   );

@@ -146,6 +146,16 @@ router.patch("/:id", validate(updateSchema), async (req, res) => {
     }
 });
 
+// Delete all of the logged-in user's transactions
+router.delete("/", async (req, res) => {
+    // The where is what keeps every other user's transactions safe
+    await prisma.transaction.deleteMany({
+        where: { userId: req.user.id }
+    });
+
+    res.status(204).end();
+})
+
 // Delete a transaction
 router.delete("/:id", async (req, res) => {
     const id = Number(req.params.id);

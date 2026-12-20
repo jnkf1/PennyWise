@@ -113,6 +113,12 @@ export function TransactionsProvider(props) {
     );
   }
 
+  // Deletes every transaction of the logged-in user (used by Settings)
+  async function deleteAllTransactions() {
+    await authRequest("/transactions", { method: "DELETE" });
+    setTransactions([]);
+  }
+
   return (
     <TransactionsContext.Provider
       value={{
@@ -121,6 +127,7 @@ export function TransactionsProvider(props) {
         addTransaction,
         updateTransaction,
         deleteTransaction,
+        deleteAllTransactions,
         loadTransactions,
         isLoading,
         error: isCurrent ? error : "",

@@ -1,6 +1,7 @@
 import express from "express";
 import * as z from "zod";
 import validate from "../middleware/validation.js";
+import requireAuth from "../middleware/auth.js";
 import prisma from "../lib/prismaClient.js";
 import bcrypt from "bcryptjs";
 
@@ -37,6 +38,18 @@ router.post("/", validate(createSchema), async (req, res) => {
         }
         throw error;
     }
+})
+
+// Delete the logged-in user's own account.
+// Registering needs no token, but this does, so the auth middleware is added to this route only.
+// There is no ID in the address: the account comes from the token, so nobody can delete someone else's.
+// The user's wallets, goals and transactions go with it (onDelete: Cascade in the schema).
+router.delete("/me", requireAuth, async (req, res) => {
+    await prisma.user.delete({
+        where: { id: req.user.id }
+    });
+
+    res.status(204).end();
 })
 
 export default router;
