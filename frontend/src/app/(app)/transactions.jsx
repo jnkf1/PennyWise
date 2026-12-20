@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import AppButton from "../../components/AppButton";
 import AppScreen from "../../components/AppScreen";
+import AppTextInput from "../../components/AppTextInput";
 import OptionPicker from "../../components/OptionPicker";
 import TransactionItem from "../../components/TransactionItem";
 import LoadError from "../../components/LoadError";
@@ -31,6 +32,9 @@ export default function AllTransactionsScreen() {
     const [filter, setFilter] = useState("all");
 
     const [period, setPeriod] = useState("all");
+
+    // What the user typed in the search box
+    const [search, setSearch] = useState("");
 
     function openTransactionDetails(transaction) {
         router.push({
@@ -106,15 +110,46 @@ export default function AllTransactionsScreen() {
         return transaction.walletId === walletFilter;
     }
 
+    // Ignore capital letters and spaces around the words when searching
+    const searchText = search.trim().toLowerCase();
+
+    // A transaction matches when the title or the notes contain the search text.
+    // An empty search box matches everything.
+    function matchesSearch(transaction) {
+        if (searchText.length === 0) {
+            return true;
+        }
+        const title = transaction.title.toLowerCase();
+        const notes = transaction.notes ? transaction.notes.toLowerCase() : "";
+        return title.includes(searchText) || notes.includes(searchText);
+    }
+
     const filteredTransactions = transactions.filter((t) => {
         const typeToMatch = t.type === "withdrawal" ? "savings" : t.type;
         const matchesType = filter === "all" || typeToMatch === filter;
-        return matchesType && matchesPeriod(t) && matchesWallet(t);
+        return matchesType && matchesPeriod(t) && matchesWallet(t) && matchesSearch(t);
     });
+
+    // Puts the search box and the three filters back to showing everything
+    function clearAll() {
+        setSearch("");
+        setFilter("all");
+        setPeriod("all");
+        setWalletFilter(null);
+    }
 
     return (
         <AppScreen>
-            <Text style={styles.filterLabel}>Type</Text>
+            <AppTextInput
+                icon="search-outline"
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search by title or notes"
+                autoCapitalize="none"
+                autoCorrect={false}
+            />
+
+            <Text style={[styles.filterLabel, styles.firstFilterLabel]}>Type</Text>
             <OptionPicker
                 options={["all", "income", "expense", "savings"]}
                 selected={filter}
@@ -145,7 +180,12 @@ export default function AllTransactionsScreen() {
             {filteredTransactions.length === 0 && (
                 <View style={styles.noResults}>
                     <Ionicons name="funnel-outline" size={32} color={colors.muted} />
-                    <Text style={styles.emptyText}>No transactions match these filters.</Text>
+                    <Text style={styles.emptyText}>
+                        {searchText.length > 0
+                            ? `No transactions match "${search.trim()}" with these filters.`
+                            : "No transactions match these filters."}
+                    </Text>
+                    <AppButton text="Clear search and filters" onPress={clearAll} style={styles.clearButton} />
                 </View>
             )}
 
@@ -169,6 +209,13 @@ const styles = StyleSheet.create({
         color: colors.muted,
         marginTop: 4,
         marginBottom: -4,
+    },
+    firstFilterLabel: {
+        marginTop: 12,
+    },
+    clearButton: {
+        alignSelf: "stretch",
+        marginTop: 16,
     },
     count: {
         fontSize: 13,
