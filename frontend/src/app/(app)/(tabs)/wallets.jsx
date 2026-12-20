@@ -6,13 +6,14 @@ import { showAlert } from "../../../lib/alert";
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
 import WalletItem from "../../../components/WalletItem";
+import LoadError from "../../../components/LoadError";
 import { convert, formatUsd, toUsd } from "../../../constants/currencies";
 import { colors } from "../../../constants/theme";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useWallets } from "../../../context/WalletsContext";
 
 export default function Wallets() {
-  const { wallets, deleteWallet, isLoading } = useWallets();
+  const { wallets, deleteWallet, isLoading, error, loadWallets } = useWallets();
   const { transactions } = useTransactions();
 
   function getTransactions(wallet) {
@@ -58,14 +59,30 @@ export default function Wallets() {
     }
     showAlert(`Delete ${wallet.title}?`, message, [
       { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => deleteWallet(wallet.id) },
+      { text: "Delete", style: "destructive", onPress: () => handleDelete(wallet) },
     ]);
+  }
+
+  async function handleDelete(wallet) {
+    try {
+      await deleteWallet(wallet.id);
+    } catch (error) {
+      showAlert("Could not delete", error.message);
+    }
   }
 
   if (isLoading) {
     return (
       <AppScreen centered={true}>
         <ActivityIndicator size="large" color={colors.emerald} />
+      </AppScreen>
+    );
+  }
+
+  if (error.length > 0) {
+    return (
+      <AppScreen centered={true}>
+        <LoadError message={error} onRetry={loadWallets} />
       </AppScreen>
     );
   }

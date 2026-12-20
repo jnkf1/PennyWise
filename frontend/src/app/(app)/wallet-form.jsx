@@ -28,8 +28,10 @@ export default function WalletFormScreen() {
     const [type, setType] = useState(isEditing ? existing.type : "cash");
     const [currency, setCurrency] = useState(isEditing ? existing.currency : "USD");
     const [error, setError] = useState("");
+    // true while the save request is on its way to the backend
+    const [isSaving, setIsSaving] = useState(false);
 
-    function handleSave() {
+    async function handleSave() {
         setError("");
 
         const result = walletSchema.safeParse({
@@ -47,12 +49,20 @@ export default function WalletFormScreen() {
             currency: currency
         };
 
-        if (isEditing) {
-            updateWallet(existing.id, values);
-        } else {
-            addWallet(values);
+        setIsSaving(true);
+        try {
+            // Wait for the backend, so the screen only closes once it is really saved
+            if (isEditing) {
+                await updateWallet(existing.id, values);
+            } else {
+                await addWallet(values);
+            }
+            router.back();
+        } catch (error) {
+            // Shows the backend's message and keeps the form open to try again
+            setError(error.message);
+            setIsSaving(false);
         }
-        router.back();
     }
 
     return (
@@ -87,8 +97,9 @@ export default function WalletFormScreen() {
             }
 
             <AppButton
-                text={isEditing ? "Save Changes" : "Add Wallet"}
+                text={isSaving ? "Saving…" : isEditing ? "Save Changes" : "Add Wallet"}
                 onPress={handleSave}
+                disabled={isSaving}
                 style={styles.saveButton}
             />
         </AppScreen>
