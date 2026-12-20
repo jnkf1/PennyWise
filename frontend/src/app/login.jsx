@@ -7,7 +7,6 @@ import * as z from "zod";
 import AppButton from "../components/AppButton";
 import AppScreen from "../components/AppScreen";
 import AppTextInput from "../components/AppTextInput";
-import { users } from "../data/mock-user";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginScreen() {
@@ -20,7 +19,7 @@ export default function LoginScreen() {
 
   const loginSchema = z.object({
     email: z.email("Enter a valid email address."),
-    password: z.string().min(6, "Use at least 6 characters for the password"),
+    password: z.string().min(1, "Enter your password."),
   });
 
   async function handleLogin() {
@@ -36,19 +35,14 @@ export default function LoginScreen() {
       return;
     }
 
-    const user = users.find((u) => u.email === email);
-
-    if (!user || user.password !== password) {
-      setError("Email or password is incorrect.");
-      return;
-    }
-
     try {
-      await login(user.id);
+      // The backend checks the email and password
+      await login(result.data.email, password);
       router.dismissAll();
       router.replace("/dashboard");
     } catch (error) {
-      setError("An error occurred while logging in.");
+      // Shows the backend's message, such as "Invalid email or password."
+      setError(error.message);
     }
   }
 

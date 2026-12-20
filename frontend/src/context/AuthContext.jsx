@@ -1,22 +1,26 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { users } from "../data/mock-user";
+import { apiRequest } from "../lib/api";
 import { saveData, loadData, deleteData } from "../lib/storage";
 
-const TOKEN = "auth_token";
+// Where the login session (token and user) is kept on the device,
+// so the user stays logged in after closing the app.
+const SESSION = "auth_session";
 
 export const AuthContext = createContext(null);
 
 export function AuthProvider(props) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // When the app opens, bring back the saved session if there is one
   useEffect(() => {
     async function checkAuth() {
       try {
-        const token = await loadData(TOKEN);
-        const user = users.find((u) => u.id === token);
-        if (user) {
-          setUser(user);
+        const session = await loadData(SESSION);
+        if (session && session.token && session.user) {
+          setToken(session.token);
+          setUser(session.user);
         }
       } catch (error) {
         console.error("Error checking authentication:", error);
@@ -28,19 +32,37 @@ export function AuthProvider(props) {
     checkAuth();
   }, []);
 
-  async function login(userId) {
-    await saveData(TOKEN, userId);
-    const user = users.find((u) => u.id === userId);
-    setUser(user);
+  // Asks the backend to check the email and password.
+  // The backend answers with a token and the user. Throws if the login fails.
+  async function login(email, password) {
+    const result = await apiRequest("/auth", {
+      method: "POST",
+      body: { email: email, password: password },
+    });
+
+    await saveData(SESSION, { token: result.token, user: result.user });
+    setToken(result.token);
+    setUser(result.user);
+  }
+
+  // Creates the account, then logs straight in with it.
+  async function register(name, email, password) {
+    await apiRequest("/users", {
+      method: "POST",
+      body: { name: name, email: email, password: password },
+    });
+
+    await login(email, password);
   }
 
   async function logout() {
-    await deleteData(TOKEN);
+    await deleteData(SESSION);
+    setToken(null);
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
       {props.children}
     </AuthContext.Provider>
   );
