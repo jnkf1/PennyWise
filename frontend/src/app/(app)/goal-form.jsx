@@ -8,6 +8,7 @@ import AppScreen from "../../components/AppScreen";
 import AppTextInput from "../../components/AppTextInput";
 import { colors } from "../../constants/theme";
 import { useGoals } from "../../context/GoalsContext";
+import { useToast } from "../../context/ToastContext";
 
 const goalSchema = z.object({
     title: z.string().trim().min(1, "Enter a name for the goal"),
@@ -26,6 +27,7 @@ export default function GoalFormScreen() {
     const [error, setError] = useState("");
     // true while the save request is on its way to the backend
     const [isSaving, setIsSaving] = useState(false);
+    const { showToast } = useToast();
 
     async function handleSave() {
         setError("");
@@ -50,8 +52,10 @@ export default function GoalFormScreen() {
             // Wait for the backend, so the screen only closes once it is really saved
             if (isEditing) {
                 await updateGoal(existing.id, values);
+                showToast("Changes saved");
             } else {
                 await addGoal(values);
+                showToast("Goal created");
             }
             router.back();
         } catch (error) {

@@ -5,9 +5,11 @@ import { TransactionsProvider } from "../context/TransactionsContext";
 import { AuthProvider } from "../context/AuthContext";
 import { GoalsProvider } from "../context/GoalsContext";
 import { WalletsProvider } from "../context/WalletsContext";
+import { ToastProvider } from "../context/ToastContext";
 
 export default function RootLayout() {
   return (
+    <ToastProvider>
     <AuthProvider>
       <TransactionsProvider>
       <GoalsProvider>
@@ -90,6 +92,7 @@ export default function RootLayout() {
       </GoalsProvider>
       </TransactionsProvider>
     </AuthProvider>
+    </ToastProvider>
   );
 }
 

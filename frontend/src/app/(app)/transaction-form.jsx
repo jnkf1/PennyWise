@@ -13,6 +13,7 @@ import { getSavedForGoal, getSavedWithoutGoal } from "../../lib/savings";
 import { useGoals } from "../../context/GoalsContext";
 import { useWallets } from "../../context/WalletsContext";
 import ChipPicker from "../../components/ChipPicker";
+import { useToast } from "../../context/ToastContext";
 
 const transactionSchema = z.object({
     title: z.string().trim().min(1, "Enter a title"),
@@ -87,6 +88,7 @@ function TransactionForm() {
     const [error, setError] = useState("");
     // true while the save request is on its way to the backend
     const [isSaving, setIsSaving] = useState(false);
+    const { showToast } = useToast();
 
     const isWithdrawal = type === "withdrawal";
 
@@ -188,8 +190,10 @@ function TransactionForm() {
             // Wait for the backend, so the screen only closes once it is really saved
             if (isEditing) {
                 await updateTransaction(existing.id, values);
+                showToast("Changes saved");
             } else {
                 await addTransaction(values);
+                showToast(isWithdrawal ? "Withdrawal saved" : "Transaction added");
             }
             router.back();
         } catch (error) {

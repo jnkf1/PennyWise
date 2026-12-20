@@ -10,6 +10,7 @@ import OptionPicker from "../../components/OptionPicker";
 import { currencies } from "../../constants/currencies";
 import { colors } from "../../constants/theme";
 import { useWallets } from "../../context/WalletsContext";
+import { useToast } from "../../context/ToastContext";
 
 const walletTypes = ["cash", "card", "bank"];
 
@@ -30,6 +31,7 @@ export default function WalletFormScreen() {
     const [error, setError] = useState("");
     // true while the save request is on its way to the backend
     const [isSaving, setIsSaving] = useState(false);
+    const { showToast } = useToast();
 
     async function handleSave() {
         setError("");
@@ -54,8 +56,10 @@ export default function WalletFormScreen() {
             // Wait for the backend, so the screen only closes once it is really saved
             if (isEditing) {
                 await updateWallet(existing.id, values);
+                showToast("Changes saved");
             } else {
                 await addWallet(values);
+                showToast("Wallet added");
             }
             router.back();
         } catch (error) {

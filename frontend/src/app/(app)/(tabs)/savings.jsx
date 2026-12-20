@@ -11,10 +11,12 @@ import { formatUsd } from "../../../constants/currencies";
 import { colors } from "../../../constants/theme";
 import { useGoals } from "../../../context/GoalsContext";
 import { useTransactions } from "../../../context/TransactionsContext";
+import { useToast } from "../../../context/ToastContext";
 import { getSavedForGoal, getTotalSaved } from "../../../lib/savings";
 
 export default function Savings() {
   const { goals, deleteGoal, isLoading, error, loadGoals } = useGoals();
+  const { showToast } = useToast();
   // Saved amounts are worked out from the transactions, so this screen
   // needs both lists before it can show correct numbers.
   const {
@@ -68,6 +70,7 @@ export default function Savings() {
   async function handleDelete(goal) {
     try {
       await deleteGoal(goal.id);
+      showToast("Goal deleted");
     } catch (error) {
       showAlert("Could not delete", error.message);
     }

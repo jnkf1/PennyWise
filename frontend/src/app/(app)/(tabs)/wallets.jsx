@@ -11,9 +11,11 @@ import { convert, formatUsd, toUsd } from "../../../constants/currencies";
 import { colors } from "../../../constants/theme";
 import { useTransactions } from "../../../context/TransactionsContext";
 import { useWallets } from "../../../context/WalletsContext";
+import { useToast } from "../../../context/ToastContext";
 
 export default function Wallets() {
   const { wallets, deleteWallet, isLoading, error, loadWallets } = useWallets();
+  const { showToast } = useToast();
   // Balances are worked out from the transactions, so this screen
   // needs both lists before it can show correct numbers.
   const {
@@ -83,6 +85,7 @@ export default function Wallets() {
   async function handleDelete(wallet) {
     try {
       await deleteWallet(wallet.id);
+      showToast("Wallet deleted");
     } catch (error) {
       showAlert("Could not delete", error.message);
     }
