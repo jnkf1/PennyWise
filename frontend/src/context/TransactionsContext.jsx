@@ -18,8 +18,7 @@ function fromApi(record) {
 }
 
 // Picks the fields the backend accepts when creating or updating.
-// The backend wants the wallet id as a number, or null for "no wallet".
-// Goals are not saved in the database yet, so the goal link is left out for now.
+// The backend wants the wallet and goal ids as numbers, or null for "none".
 function toApi(values) {
   return {
     type: values.type,
@@ -28,6 +27,7 @@ function toApi(values) {
     currency: values.currency,
     notes: values.notes,
     walletId: values.walletId === undefined ? null : Number(values.walletId),
+    goalId: values.goalId === undefined ? null : Number(values.goalId),
   };
 }
 

@@ -6,6 +6,7 @@ import { showAlert } from "../../../lib/alert";
 import AppButton from "../../../components/AppButton";
 import AppScreen from "../../../components/AppScreen";
 import GoalItem from "../../../components/GoalItem";
+import LoadError from "../../../components/LoadError";
 import { formatUsd } from "../../../constants/currencies";
 import { colors } from "../../../constants/theme";
 import { useGoals } from "../../../context/GoalsContext";
@@ -13,7 +14,7 @@ import { useTransactions } from "../../../context/TransactionsContext";
 import { getSavedForGoal, getTotalSaved } from "../../../lib/savings";
 
 export default function Savings() {
-  const { goals, deleteGoal, isLoading } = useGoals();
+  const { goals, deleteGoal, isLoading, error, loadGoals } = useGoals();
   const { transactions } = useTransactions();
 
   function getSaved(goal) {
@@ -42,15 +43,31 @@ export default function Savings() {
       `"${goal.title}" will be removed. The money you saved stays in your transactions.`,
       [
         { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: () => deleteGoal(goal.id) },
+        { text: "Delete", style: "destructive", onPress: () => handleDelete(goal) },
       ]
     );
+  }
+
+  async function handleDelete(goal) {
+    try {
+      await deleteGoal(goal.id);
+    } catch (error) {
+      showAlert("Could not delete", error.message);
+    }
   }
 
   if (isLoading) {
     return (
       <AppScreen centered={true}>
         <ActivityIndicator size="large" color={colors.emerald} />
+      </AppScreen>
+    );
+  }
+
+  if (error.length > 0) {
+    return (
+      <AppScreen centered={true}>
+        <LoadError message={error} onRetry={loadGoals} />
       </AppScreen>
     );
   }
