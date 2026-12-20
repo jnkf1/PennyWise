@@ -34,6 +34,12 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
+            name="register"
+            options={{
+              title: "Sign Up",
+            }}
+          />
+          <Stack.Screen
             name="(app)/(tabs)"
             options={{
               headerTitle: () => (

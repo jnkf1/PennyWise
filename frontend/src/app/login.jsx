@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 
 import * as z from "zod";
@@ -48,6 +48,10 @@ export default function LoginScreen() {
       setError(error.message);
       setIsSubmitting(false);
     }
+  }
+
+  function openRegister() {
+    router.replace("/register");
   }
 
   return (
@@ -98,6 +102,12 @@ export default function LoginScreen() {
         disabled={isSubmitting}
         style={styles.submit}
       />
+
+      <Pressable onPress={openRegister} style={styles.switchLink} accessibilityRole="link">
+        <Text style={styles.switchText}>
+          {"Don't have an account? "}<Text style={styles.switchAccent}>Sign up</Text>
+        </Text>
+      </Pressable>
     </AppScreen>
   );
 }
@@ -163,5 +173,17 @@ const styles = StyleSheet.create({
   },
   submit: {
     marginTop: 20,
+  },
+  switchLink: {
+    alignSelf: "center",
+    paddingVertical: 14,
+  },
+  switchText: {
+    fontSize: 15,
+    color: "#61736b",
+  },
+  switchAccent: {
+    color: "#176B4D",
+    fontWeight: "700",
   },
 });
