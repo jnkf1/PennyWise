@@ -5,6 +5,7 @@ import { showAlert } from "../../../lib/alert";
 import AppScreen from "../../../components/AppScreen";
 import SettingsRow from "../../../components/SettingsRow";
 import { colors } from "../../../constants/theme";
+import { currencies, currencyInfo, formatAmount, ratesPerUsd } from "../../../constants/currencies";
 import { useAuth } from "../../../context/AuthContext";
 import { useTransactions } from "../../../context/TransactionsContext";
 
@@ -93,6 +94,11 @@ export default function Settings() {
     }
   }
 
+  // Every currency except the US dollar itself, which the others are measured against
+  const otherCurrencies = currencies.filter((currency) => {
+    return currency !== "USD";
+  });
+
   return (
     <AppScreen>
       <View style={styles.profileCard}>
@@ -125,6 +131,24 @@ export default function Settings() {
           isLast={true}
         />
       </View>
+
+      <Text style={styles.section}>Exchange rates</Text>
+      <View style={styles.card}>
+        {otherCurrencies.map((currency, index) => {
+          return (
+            <SettingsRow
+              key={currency}
+              icon="swap-horizontal-outline"
+              label={"1 USD in " + currencyInfo[currency].name}
+              value={formatAmount(ratesPerUsd[currency], currency)}
+              isLast={index === otherCurrencies.length - 1}
+            />
+          );
+        })}
+      </View>
+      <Text style={styles.note}>
+        These are fixed sample rates, not live ones. The app uses them to show totals in US dollars.
+      </Text>
 
       <View style={[styles.card, styles.logoutCard]}>
         <SettingsRow
@@ -178,6 +202,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mint,
     marginTop: 2,
+  },
+  note: {
+    fontSize: 13,
+    color: colors.muted,
+    marginTop: 8,
+    marginHorizontal: 4,
   },
   section: {
     fontSize: 13,
