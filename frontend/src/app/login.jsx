@@ -14,6 +14,8 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
+  // true while the login request is on its way to the backend
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login } = useAuth();
 
@@ -35,6 +37,7 @@ export default function LoginScreen() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       // The backend checks the email and password
       await login(result.data.email, password);
@@ -43,6 +46,7 @@ export default function LoginScreen() {
     } catch (error) {
       // Shows the backend's message, such as "Invalid email or password."
       setError(error.message);
+      setIsSubmitting(false);
     }
   }
 
@@ -88,7 +92,12 @@ export default function LoginScreen() {
 
       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
 
-      <AppButton text="Log In" onPress={handleLogin} style={styles.submit} />
+      <AppButton
+        text={isSubmitting ? "Logging in…" : "Log In"}
+        onPress={handleLogin}
+        disabled={isSubmitting}
+        style={styles.submit}
+      />
     </AppScreen>
   );
 }
