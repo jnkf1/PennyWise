@@ -41,7 +41,11 @@ export default function LoginScreen() {
     try {
       // The backend checks the email and password
       await login(result.data.email, password);
-      router.dismissAll();
+      // Close any screens underneath (welcome, login). There are none when the
+      // page was opened directly, as on the web, and then there is nothing to close.
+      if (router.canDismiss()) {
+        router.dismissAll();
+      }
       router.replace("/dashboard");
     } catch (error) {
       // Shows the backend's message, such as "Invalid email or password."
