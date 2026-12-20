@@ -14,7 +14,24 @@ import { useWallets } from "../../../context/WalletsContext";
 
 export default function Wallets() {
   const { wallets, deleteWallet, isLoading, error, loadWallets } = useWallets();
-  const { transactions } = useTransactions();
+  // Balances are worked out from the transactions, so this screen
+  // needs both lists before it can show correct numbers.
+  const {
+    transactions,
+    isLoading: transactionsLoading,
+    error: transactionsError,
+    loadTransactions,
+  } = useTransactions();
+
+  // Loads again whichever list failed
+  function retry() {
+    if (error.length > 0) {
+      loadWallets();
+    }
+    if (transactionsError.length > 0) {
+      loadTransactions();
+    }
+  }
 
   function getTransactions(wallet) {
     return transactions.filter((t) => {
@@ -71,7 +88,7 @@ export default function Wallets() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || transactionsLoading) {
     return (
       <AppScreen centered={true}>
         <ActivityIndicator size="large" color={colors.emerald} />
@@ -79,10 +96,10 @@ export default function Wallets() {
     );
   }
 
-  if (error.length > 0) {
+  if (error.length > 0 || transactionsError.length > 0) {
     return (
       <AppScreen centered={true}>
-        <LoadError message={error} onRetry={loadWallets} />
+        <LoadError message={error.length > 0 ? error : transactionsError} onRetry={retry} />
       </AppScreen>
     );
   }

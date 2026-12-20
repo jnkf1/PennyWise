@@ -15,7 +15,24 @@ import { getSavedForGoal, getTotalSaved } from "../../../lib/savings";
 
 export default function Savings() {
   const { goals, deleteGoal, isLoading, error, loadGoals } = useGoals();
-  const { transactions } = useTransactions();
+  // Saved amounts are worked out from the transactions, so this screen
+  // needs both lists before it can show correct numbers.
+  const {
+    transactions,
+    isLoading: transactionsLoading,
+    error: transactionsError,
+    loadTransactions,
+  } = useTransactions();
+
+  // Loads again whichever list failed
+  function retry() {
+    if (error.length > 0) {
+      loadGoals();
+    }
+    if (transactionsError.length > 0) {
+      loadTransactions();
+    }
+  }
 
   function getSaved(goal) {
     return getSavedForGoal(transactions, goal.id);
@@ -56,7 +73,7 @@ export default function Savings() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || transactionsLoading) {
     return (
       <AppScreen centered={true}>
         <ActivityIndicator size="large" color={colors.emerald} />
@@ -64,10 +81,10 @@ export default function Savings() {
     );
   }
 
-  if (error.length > 0) {
+  if (error.length > 0 || transactionsError.length > 0) {
     return (
       <AppScreen centered={true}>
-        <LoadError message={error} onRetry={loadGoals} />
+        <LoadError message={error.length > 0 ? error : transactionsError} onRetry={retry} />
       </AppScreen>
     );
   }
