@@ -39,8 +39,10 @@ export async function apiRequest(path, options = {}) {
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: controller.signal,
     });
-  } catch {
-    // fetch only throws when no answer came back at all
+  } catch (fetchError) {
+    // fetch only throws when no answer came back at all.
+    // Print the real reason in the Expo terminal, to help find the cause.
+    console.warn("Request failed:", options.method || "GET", API_URL + path, "-", fetchError.message);
     const error = new Error("Could not reach the server. Check your connection and try again.");
     error.status = 0;
     throw error;
