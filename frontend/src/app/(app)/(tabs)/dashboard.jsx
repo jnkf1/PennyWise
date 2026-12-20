@@ -58,6 +58,14 @@ export default function Dashboard() {
 
   let balance = totalIncome - totalExpenses - totalSaved;
 
+  // The totals are only real once the list has loaded. Until then, or if
+  // loading failed, show "…" so an empty list is not mistaken for $0.00.
+  const hasData = isLoading === false && error.length === 0;
+
+  function showTotal(amount) {
+    return hasData ? formatUsd(amount) : "…";
+  }
+
   return (
     <AppScreen>
       <View style={styles.headerRow}>
@@ -72,14 +80,14 @@ export default function Dashboard() {
       <View style={styles.WalletCard}>
         <View style={styles.balanceColumn}>
           <Text style={styles.cardLabel}>Total Balance (USD)</Text>
-          <Text style={styles.balanceNumber}>{formatUsd(balance)}</Text>
+          <Text style={styles.balanceNumber}>{showTotal(balance)}</Text>
         </View>
         <View style={styles.savedColumn}>
           <View style={styles.savedLabelRow}>
             <Ionicons name="wallet" size={14} color="#BCE8CE" />
             <Text style={styles.savedLabel}>Saved</Text>
           </View>
-          <Text style={styles.savedNumber}>{formatUsd(totalSaved)}</Text>
+          <Text style={styles.savedNumber}>{showTotal(totalSaved)}</Text>
         </View>
       </View>
 
@@ -100,12 +108,12 @@ export default function Dashboard() {
         <View style={styles.summaryRow}>
           <Ionicons name="arrow-down-circle" size={22} color="#176B4D" />
           <Text style={styles.summaryLabel}>Income</Text>
-          <Text style={[styles.summaryAmount, styles.income]}>{formatUsd(monthIncome)}</Text>
+          <Text style={[styles.summaryAmount, styles.income]}>{showTotal(monthIncome)}</Text>
         </View>
         <View style={[styles.summaryRow, styles.summaryRowLast]}>
           <Ionicons name="arrow-up-circle" size={22} color="#B83E46" />
           <Text style={styles.summaryLabel}>Expenses</Text>
-          <Text style={[styles.summaryAmount, styles.expense]}>{formatUsd(-monthExpenses)}</Text>
+          <Text style={[styles.summaryAmount, styles.expense]}>{showTotal(-monthExpenses)}</Text>
         </View>
       </View>
 
