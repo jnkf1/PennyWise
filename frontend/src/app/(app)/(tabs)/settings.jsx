@@ -10,7 +10,14 @@ import { useTransactions } from "../../../context/TransactionsContext";
 
 export default function Settings() {
   const { user, logout, deleteAccount } = useAuth();
-  const { transactions, deleteAllTransactions } = useTransactions();
+  const { transactions, deleteAllTransactions, isLoading, error } = useTransactions();
+
+  // The count is only real once the list has loaded. Until then, or if
+  // loading failed, show "…" so it is not mistaken for 0 transactions.
+  let transactionCount = "…";
+  if (isLoading === false && error.length === 0) {
+    transactionCount = String(transactions.length);
+  }
 
   let name = "";
   let email = "";
@@ -103,7 +110,7 @@ export default function Settings() {
         <SettingsRow
           icon="receipt-outline"
           label="Saved transactions"
-          value={String(transactions.length)}
+          value={transactionCount}
         />
         <SettingsRow
           icon="list-outline"
