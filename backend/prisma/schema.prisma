@@ -1,42 +1,63 @@
 generator client {
-    provider               = "prisma-client"
-    output                 = "../generated/prisma"
-    moduleFormat           = "esm"
-    generatedFileExtension = "ts"
-    importFileExtension    = "ts"
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
 }
 
 datasource db {
-    provider = "postgresql"
+  provider = "postgresql"
 }
 
 model User {
-    id           Int      @id @default(autoincrement())
-    email        String   @unique
-    name         String
-    passwordHash String
-    createdAt    DateTime @default(now())
-    wallets      Wallet[]
-    goals        Goal[]
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  wallets      Wallet[]
+  goals        Goal[]
+  transactions Transaction[]
 }
 
 model Wallet {
-    id        Int      @id @default(autoincrement())
-    title     String
-    type      String
-    currency  String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-    userId    Int
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           Int           @id @default(autoincrement())
+  title        String
+  type         String
+  currency     String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
 }
 
 model Goal {
-    id        Int      @id @default(autoincrement())
-    title     String
-    target    Float
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-    userId    Int
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           Int           @id @default(autoincrement())
+  title        String
+  target       Float
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  type      String
+  title     String
+  amount    Float
+  currency  String
+  notes     String?
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId  Int?
+  wallet    Wallet?  @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  goalId    Int?
+  goal      Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
 }
