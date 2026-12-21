@@ -127,6 +127,24 @@ To test with two users, log out from the Settings tab and create a second accoun
 - Every database query uses the ID of the logged-in user, so users can only see and change their own records. Another user's record returns 404, as if it did not exist.
 - Passwords, hashes and secrets are never sent in a response and are not in the app's code.
 
+## Screenshots
+
+| Welcome | Sign up | Log in |
+| --- | --- | --- |
+| ![Welcome](screenshots/01-welcome.jpg) | ![Sign up](screenshots/02-sign-up.jpg) | ![Log in](screenshots/03-login.jpg) |
+
+| Dashboard | Wallets | Savings |
+| --- | --- | --- |
+| ![Dashboard](screenshots/04-dashboard.jpg) | ![Wallets](screenshots/05-wallets.jpg) | ![Savings](screenshots/06-savings.jpg) |
+
+| Settings | Add transaction | New wallet |
+| --- | --- | --- |
+| ![Settings](screenshots/07-settings.jpg) | ![Add transaction](screenshots/08-add-transaction.jpg) | ![New wallet](screenshots/09-new-wallet.jpg) |
+
+| New goal | Transaction details | All transactions |
+| --- | --- | --- |
+| ![New goal](screenshots/10-new-goal.jpg) | ![Transaction details](screenshots/11-transaction-details.jpg) | ![All transactions](screenshots/12-all-transactions.jpg) |
+
 ## API endpoints
 
 The address is http://localhost:3000. "Login needed" means the request must send the token like this: `Authorization: Bearer <token>`
@@ -244,6 +262,7 @@ frontend/
 ## Tested platform
 
 - Android phone Samsung A16, using Expo Go
+- Web browser on Windows, using Expo web
 - Expo SDK 58, React Native 0.88
 
 ## AI use statement
