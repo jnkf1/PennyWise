@@ -23,7 +23,6 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
-  // true while the request is on its way to the backend
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register } = useAuth();
@@ -44,7 +43,6 @@ export default function RegisterScreen() {
 
     setIsSubmitting(true);
     try {
-      // Creates the account, then logs in with it
       await register(result.data.name, result.data.email, password);
       // Close any screens underneath (welcome, login). There are none when the
       // page was opened directly, as on the web, and then there is nothing to close.
@@ -53,8 +51,6 @@ export default function RegisterScreen() {
       }
       router.replace("/dashboard");
     } catch (error) {
-      // Shows the backend's message, such as
-      // "An account with this email already exists."
       setError(error.message);
       setIsSubmitting(false);
     }

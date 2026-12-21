@@ -9,13 +9,11 @@ import { colors } from "../constants/theme";
 
 const ToastContext = createContext(null);
 
-// How long the message stays fully visible, and how long it takes to fade out
 const VISIBLE_MS = 2000;
 const FADE_MS = 300;
 
 export function ToastProvider(props) {
   const [message, setMessage] = useState("");
-  // 1 is fully visible, 0 is invisible
   const [opacity] = useState(() => new Animated.Value(0));
   // The timer that starts the fade, kept so a new toast can cancel the old one
   const timer = useRef(null);

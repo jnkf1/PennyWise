@@ -12,7 +12,6 @@ const schema = z.strictObject({
     password: z.string().min(1, "Enter your password").max(80, "Keep the password under 80 characters")
 })
 
-// Log in
 router.post("/", validate(schema), async (req, res) => {
     const { email, password } = req.body;
 
@@ -31,7 +30,6 @@ router.post("/", validate(schema), async (req, res) => {
         return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    //Sign this user with a secret and generate a token that lasts 7 days
     const token = jwt.sign(
         { id: user.id, name: user.name, email: user.email },
         process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "7d" }

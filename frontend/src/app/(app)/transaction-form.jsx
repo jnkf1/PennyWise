@@ -86,7 +86,6 @@ function TransactionForm() {
     const [notes, setNotes] = useState(isEditing && existing.notes ? existing.notes : "");
 
     const [error, setError] = useState("");
-    // true while the save request is on its way to the backend
     const [isSaving, setIsSaving] = useState(false);
     const { showToast } = useToast();
 
@@ -187,7 +186,6 @@ function TransactionForm() {
 
         setIsSaving(true);
         try {
-            // Wait for the backend, so the screen only closes once it is really saved
             if (isEditing) {
                 await updateTransaction(existing.id, values);
                 showToast("Changes saved");
@@ -197,7 +195,6 @@ function TransactionForm() {
             }
             router.back();
         } catch (error) {
-            // Shows the backend's message and keeps the form open to try again
             setError(error.message);
             setIsSaving(false);
         }

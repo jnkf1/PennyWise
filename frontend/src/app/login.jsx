@@ -14,7 +14,6 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
-  // true while the login request is on its way to the backend
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login } = useAuth();
@@ -39,7 +38,6 @@ export default function LoginScreen() {
 
     setIsSubmitting(true);
     try {
-      // The backend checks the email and password
       await login(result.data.email, password);
       // Close any screens underneath (welcome, login). There are none when the
       // page was opened directly, as on the web, and then there is nothing to close.
@@ -48,7 +46,6 @@ export default function LoginScreen() {
       }
       router.replace("/dashboard");
     } catch (error) {
-      // Shows the backend's message, such as "Invalid email or password."
       setError(error.message);
       setIsSubmitting(false);
     }

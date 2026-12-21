@@ -26,7 +26,6 @@ export default function Savings() {
     loadTransactions,
   } = useTransactions();
 
-  // Loads again whichever list failed
   function retry() {
     if (error.length > 0) {
       loadGoals();

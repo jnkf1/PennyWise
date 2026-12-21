@@ -33,7 +33,6 @@ export default function AllTransactionsScreen() {
 
     const [period, setPeriod] = useState("all");
 
-    // What the user typed in the search box
     const [search, setSearch] = useState("");
 
     function openTransactionDetails(transaction) {
@@ -110,11 +109,8 @@ export default function AllTransactionsScreen() {
         return transaction.walletId === walletFilter;
     }
 
-    // Ignore capital letters and spaces around the words when searching
     const searchText = search.trim().toLowerCase();
 
-    // A transaction matches when the title or the notes contain the search text.
-    // An empty search box matches everything.
     function matchesSearch(transaction) {
         if (searchText.length === 0) {
             return true;
@@ -130,7 +126,6 @@ export default function AllTransactionsScreen() {
         return matchesType && matchesPeriod(t) && matchesWallet(t) && matchesSearch(t);
     });
 
-    // Puts the search box and the three filters back to showing everything
     function clearAll() {
         setSearch("");
         setFilter("all");

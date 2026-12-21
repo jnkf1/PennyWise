@@ -13,7 +13,6 @@ const createSchema = z.strictObject({
     currency: z.enum(["USD", "EUR", "LBP"], "Currency must be USD, EUR or LBP")
 })
 
-// Same fields as createSchema, but all optional: PATCH changes only what is sent
 const updateSchema = z.strictObject({
     title: z.string("Enter a name for the wallet").trim().min(1, "Enter a name for the wallet").max(30, "Keep the name under 30 characters").optional(),
     type: z.enum(["cash", "card", "bank"], "Type must be cash, card or bank").optional(),
@@ -22,7 +21,6 @@ const updateSchema = z.strictObject({
     return Object.keys(data).length > 0;
 }, { message: "Send at least one field to update" });
 
-// Get all of the logged-in user's wallets, oldest first
 router.get("/", async (req, res) => {
     const wallets = await prisma.wallet.findMany({
         where: { userId: req.user.id },
@@ -31,7 +29,6 @@ router.get("/", async (req, res) => {
     res.json(wallets);
 })
 
-// Get one wallet
 router.get("/:id", async (req, res) => {
 
     const id = Number(req.params.id);
@@ -56,7 +53,6 @@ router.get("/:id", async (req, res) => {
     res.json(wallet);
 })
 
-// Create a wallet
 router.post("/", validate(createSchema), async (req, res) => {
 
     const wallet = await prisma.wallet.create({
@@ -72,7 +68,6 @@ router.post("/", validate(createSchema), async (req, res) => {
     res.status(201).json(wallet);
 });
 
-// Update a wallet
 router.patch("/:id", validate(updateSchema), async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {

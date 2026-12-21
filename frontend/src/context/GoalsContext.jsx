@@ -13,7 +13,6 @@ function fromApi(record) {
   };
 }
 
-// Picks the fields the backend accepts when creating or updating
 function toApi(values) {
   return {
     title: values.title,
@@ -26,7 +25,6 @@ export function GoalsProvider(props) {
   const { setTransactions } = useTransactions();
 
   const [goals, setGoals] = useState([]);
-  // A message when the list could not be loaded, otherwise ""
   const [error, setError] = useState("");
   // The login token the list above was loaded with. While it is different
   // from the current token, the list belongs to nobody or to a previous user.
@@ -34,8 +32,6 @@ export function GoalsProvider(props) {
   // Adding 1 to this number makes the effect below run again ("Try again")
   const [reloadCount, setReloadCount] = useState(0);
 
-  // Gets the logged-in user's goals from the backend.
-  // Runs whenever a user logs in, and again when a reload is asked for.
   useEffect(() => {
     if (!token) {
       return;
@@ -58,7 +54,6 @@ export function GoalsProvider(props) {
     load();
   }, [token, authRequest, reloadCount]);
 
-  // Used by a "Try again" button after a failed load
   function loadGoals() {
     setLoadedToken(null);
     setReloadCount((count) => count + 1);

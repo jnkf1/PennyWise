@@ -23,7 +23,6 @@ export async function apiRequest(path, options = {}) {
     headers["Content-Type"] = "application/json";
   }
 
-  // Protected routes need the login token in the Authorization header
   if (options.token) {
     headers["Authorization"] = "Bearer " + options.token;
   }

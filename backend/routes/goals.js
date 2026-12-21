@@ -12,7 +12,6 @@ const createSchema = z.strictObject({
     target: z.number("Enter the target as a number").positive("Enter a target above 0")
 })
 
-// Same fields as createSchema, but all optional: PATCH changes only what is sent
 const updateSchema = z.strictObject({
     title: z.string("Enter a name for the goal").trim().min(1, "Enter a name for the goal").max(100, "Keep the name under 100 characters").optional(),
     target: z.number("Enter the target as a number").positive("Enter a target above 0").optional()
@@ -20,7 +19,6 @@ const updateSchema = z.strictObject({
     return Object.keys(data).length > 0;
 }, { message: "Send at least one field to update" });
 
-// Get all of the logged-in user's goals, oldest first
 router.get("/", async (req, res) => {
     const goals = await prisma.goal.findMany({
         where: { userId: req.user.id },
@@ -29,7 +27,6 @@ router.get("/", async (req, res) => {
     res.json(goals);
 })
 
-// Get one goal
 router.get("/:id", async (req, res) => {
 
     const id = Number(req.params.id);
@@ -54,7 +51,6 @@ router.get("/:id", async (req, res) => {
     res.json(goal);
 })
 
-// Create a goal
 router.post("/", validate(createSchema), async (req, res) => {
 
     const goal = await prisma.goal.create({
@@ -69,7 +65,6 @@ router.post("/", validate(createSchema), async (req, res) => {
     res.status(201).json(goal);
 });
 
-// Update a goal
 router.patch("/:id", validate(updateSchema), async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {

@@ -251,7 +251,7 @@ frontend/
 AI assistance (Claude Code, by Anthropic) was used in this project for styling.
 
 - Styling: the styling of the app (colours, spacing, layout of cards, buttons, the tab bar and form screens) was done with the help of AI.
-- Review and debugging: AI was used to review code I wrote, such as the AsyncStorage loading and saving in the transactions context and the tab layout, and to explain and help fix errors.
+- Review and debugging: AI was used to review code I wrote, such as saving the login with AsyncStorage in the auth context and the tab layout, and to explain and help fix errors.
 - Fixed errors such as Failed to Fetch and POP_TO_TOP action
 
 I reviewed and tested the AI-assisted parts in the app.

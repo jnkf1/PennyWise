@@ -13,7 +13,6 @@ const createSchema = z.strictObject({
     password: z.string().min(8, "Password needs at least 8 characters").max(80, "Keep the password under 80 characters")
 })
 
-// Register a new user
 router.post("/", validate(createSchema), async (req, res) => {
     const { name, email, password } = req.body;
 
@@ -40,7 +39,6 @@ router.post("/", validate(createSchema), async (req, res) => {
     }
 })
 
-// Delete the logged-in user's own account.
 // Registering needs no token, but this does, so the auth middleware is added to this route only.
 // There is no ID in the address: the account comes from the token, so nobody can delete someone else's.
 // The user's wallets, goals and transactions go with it (onDelete: Cascade in the schema).

@@ -19,7 +19,6 @@ export function AuthProvider(props) {
   // message was already shown, so the user sees it once and not three times.
   const expiryShown = useRef(false);
 
-  // When the app opens, bring back the saved session if there is one
   useEffect(() => {
     async function checkAuth() {
       try {
@@ -38,8 +37,6 @@ export function AuthProvider(props) {
     checkAuth();
   }, []);
 
-  // Asks the backend to check the email and password.
-  // The backend answers with a token and the user. Throws if the login fails.
   async function login(email, password) {
     const result = await apiRequest("/auth", {
       method: "POST",
@@ -52,7 +49,6 @@ export function AuthProvider(props) {
     setUser(result.user);
   }
 
-  // Creates the account, then logs straight in with it.
   async function register(name, email, password) {
     await apiRequest("/users", {
       method: "POST",
@@ -85,7 +81,6 @@ export function AuthProvider(props) {
               router.dismissAll();
             }
             router.replace("/");
-            // Tell the user why they are back on the welcome screen
             showAlert("Session expired", "Your login has expired. Please log in again.");
           }
         }
@@ -95,8 +90,6 @@ export function AuthProvider(props) {
     [token, logout]
   );
 
-  // Deletes the logged-in user's account from the database, with all its
-  // wallets, goals and transactions, then clears the login on this device.
   async function deleteAccount() {
     await authRequest("/users/me", { method: "DELETE" });
     await logout();

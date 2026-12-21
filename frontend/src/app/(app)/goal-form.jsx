@@ -25,7 +25,6 @@ export default function GoalFormScreen() {
     const [title, setTitle] = useState(isEditing ? existing.title : "");
     const [target, setTarget] = useState(isEditing ? String(existing.target) : "");
     const [error, setError] = useState("");
-    // true while the save request is on its way to the backend
     const [isSaving, setIsSaving] = useState(false);
     const { showToast } = useToast();
 
@@ -49,7 +48,6 @@ export default function GoalFormScreen() {
 
         setIsSaving(true);
         try {
-            // Wait for the backend, so the screen only closes once it is really saved
             if (isEditing) {
                 await updateGoal(existing.id, values);
                 showToast("Changes saved");
@@ -59,7 +57,6 @@ export default function GoalFormScreen() {
             }
             router.back();
         } catch (error) {
-            // Shows the backend's message and keeps the form open to try again
             setError(error.message);
             setIsSaving(false);
         }

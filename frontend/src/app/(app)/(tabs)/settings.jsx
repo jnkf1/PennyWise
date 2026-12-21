@@ -36,7 +36,6 @@ export default function Settings() {
     ]);
   }
 
-  // Back to the welcome screen, with no way to go "back" into the app
   function openWelcome() {
     if (router.canDismiss()) {
       router.dismissAll();
@@ -66,7 +65,6 @@ export default function Settings() {
 
   async function handleDeleteAccount() {
     try {
-      // The backend deletes the account and everything that belongs to it
       await deleteAccount();
       openWelcome();
     } catch (error) {
@@ -94,7 +92,6 @@ export default function Settings() {
     }
   }
 
-  // Every currency except the US dollar itself, which the others are measured against
   const otherCurrencies = currencies.filter((currency) => {
     return currency !== "USD";
   });

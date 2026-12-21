@@ -15,7 +15,6 @@ const createSchema = z.strictObject({
     goalId: z.number().int().positive().nullable().optional()
 })
 
-// Same fields as createSchema, but all optional: PATCH changes only what is sent
 const updateSchema = z.strictObject({
     type: z.enum(["income", "expense", "savings", "withdrawal"], "Type must be income, expense, savings or withdrawal").optional(),
     title: z.string("Enter a title").trim().min(1, "Enter a title").max(100, "Keep the title under 100 characters").optional(),
@@ -54,7 +53,6 @@ async function checkWalletAndGoal(userId, walletId, goalId) {
 
 // Every route here runs after the auth middleware, so req.user is the logged-in user.
 
-// Get all of the logged-in user's transactions, newest first
 router.get("/", async (req, res) => {
     const transactions = await prisma.transaction.findMany({
         where: { userId: req.user.id },
@@ -63,7 +61,6 @@ router.get("/", async (req, res) => {
     res.json(transactions);
 })
 
-// Get one transaction
 router.get("/:id", async (req, res) => {
 
     const id = Number(req.params.id);
@@ -88,7 +85,6 @@ router.get("/:id", async (req, res) => {
     res.json(transaction);
 })
 
-// Create a transaction
 router.post("/", validate(createSchema), async (req, res) => {
 
     const problem = await checkWalletAndGoal(req.user.id, req.body.walletId, req.body.goalId);
@@ -113,7 +109,6 @@ router.post("/", validate(createSchema), async (req, res) => {
     res.status(201).json(transaction);
 });
 
-// Update a transaction
 router.patch("/:id", validate(updateSchema), async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
@@ -146,7 +141,6 @@ router.patch("/:id", validate(updateSchema), async (req, res) => {
     }
 });
 
-// Delete all of the logged-in user's transactions
 router.delete("/", async (req, res) => {
     // The where is what keeps every other user's transactions safe
     await prisma.transaction.deleteMany({
@@ -156,7 +150,6 @@ router.delete("/", async (req, res) => {
     res.status(204).end();
 })
 
-// Delete a transaction
 router.delete("/:id", async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {

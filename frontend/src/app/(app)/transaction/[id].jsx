@@ -14,7 +14,6 @@ import { useToast } from "../../../context/ToastContext";
 export default function TransactionDetailsScreen() {
     const params = useLocalSearchParams();
     const { transactions, deleteTransaction, isLoading } = useTransactions();
-    // true while the delete request is on its way to the backend
     const [isDeleting, setIsDeleting] = useState(false);
     const { showToast } = useToast();
     const { wallets } = useWallets();
@@ -75,7 +74,6 @@ export default function TransactionDetailsScreen() {
     async function handleDelete() {
         setIsDeleting(true);
         try {
-            // Wait for the backend, so the screen only closes once it is really deleted
             await deleteTransaction(transactionId);
             showToast("Transaction deleted");
             goBack();

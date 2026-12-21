@@ -35,7 +35,6 @@ export function TransactionsProvider(props) {
   const { token, authRequest } = useAuth();
 
   const [transactions, setTransactions] = useState([]);
-  // A message when the list could not be loaded, otherwise ""
   const [error, setError] = useState("");
   // The login token the list above was loaded with. While it is different
   // from the current token, the list belongs to nobody or to a previous user.
@@ -44,8 +43,6 @@ export function TransactionsProvider(props) {
   // Adding 1 to this number makes the effect below run again ("Try again")
   const [reloadCount, setReloadCount] = useState(0);
 
-  // Gets the logged-in user's transactions from the backend.
-  // Runs whenever a user logs in, and again when a reload is asked for.
   useEffect(() => {
     if (!token) {
       return;
@@ -68,7 +65,6 @@ export function TransactionsProvider(props) {
     load();
   }, [token, authRequest, reloadCount]);
 
-  // Used by a "Try again" button after a failed load
   function loadTransactions() {
     setLoadedToken(null);
     setReloadCount((count) => count + 1);
@@ -113,7 +109,6 @@ export function TransactionsProvider(props) {
     );
   }
 
-  // Deletes every transaction of the logged-in user (used by Settings)
   async function deleteAllTransactions() {
     await authRequest("/transactions", { method: "DELETE" });
     setTransactions([]);

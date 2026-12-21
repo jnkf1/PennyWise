@@ -20,11 +20,8 @@ const PORT = process.env.PORT || 3000;
 // Phones and emulators do not have this rule, so they work without it.
 app.use(cors());
 
-// Parse JSON request bodies so routes can read what the app sends.
 app.use(express.json());
 
-// Print every request in the terminal, with the status code it was answered with.
-// This shows whether a request from the app reached the server at all.
 app.use((req, res, next) => {
     res.on("finish", () => {
         console.log(req.method, req.originalUrl, res.statusCode);
@@ -32,7 +29,6 @@ app.use((req, res, next) => {
     next();
 });
 
-//register the routes
 app.use("/users", users);
 app.use("/auth", auth);
 app.use("/transactions", requireAuth, transactions);
