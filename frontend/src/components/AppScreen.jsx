@@ -1,8 +1,12 @@
 import { ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../constants/theme";
 
 export default function AppScreen(props) {
-    const contentStyle = [styles.content, props.contentStyle];
+    // insets.bottom is the height of the phone's own navigation bar.
+    // Adding it keeps the last button on a screen from ending up under that bar.
+    const insets = useSafeAreaInsets();
+    const contentStyle = [styles.content, { paddingBottom: 40 + insets.bottom }, props.contentStyle];
     if (props.centered === true) contentStyle.push(styles.centered);
     return (
         <View style={styles.container}>
